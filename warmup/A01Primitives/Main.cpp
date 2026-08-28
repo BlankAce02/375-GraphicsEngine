@@ -279,7 +279,7 @@ initScene ()
 
   ///////////////////////////////////////////////////////////////////
   // Use a second VAO for point geometry
-  glPointSize (25);
+  glPointSize (50);
   glBindVertexArray (g_vaos[1]);
   GLuint pointVbo;
   glGenBuffers (1, &pointVbo);
@@ -300,6 +300,38 @@ initScene ()
   glVertexAttribPointer (COLOR_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 0,
 			 reinterpret_cast<void*> (2 * sizeof(float)));
 
+  glBindVertexArray (0);
+
+    //////////////////////////////
+  // Set up square geometry
+  glBindVertexArray (g_vaos[2]);
+  GLuint squareVbo;
+  glGenBuffers (1, &squareVbo);
+  glBindBuffer (GL_ARRAY_BUFFER, squareVbo);
+  // 4 2D points, followed by 4 RGB colors
+  std::vector<float> squareVertices {
+      -0.8f, 0.8f,         // 2-d coordinates of first vertex (X, Y)
+      -0.8f, 0.5f,       // 2-d coordinates of second vertex (X, Y)
+      -0.5f, 0.5f,        // 2-d coordinates of third vertex (X, Y)
+      -0.5f, 0.8f,        // 2-d coordinates of fourth vertex (X, Y)
+      0.0f, 1.0f, 1.0f,   // color of first vertex (R, G, B)
+      1.0f, 0.0f, 1.0f,   // color of second vertex (R, G, B)
+      0.0f, 1.0f, 1.0f,    // color of third vertex (R, G, B)
+      1.0f, 0.0f, 1.0f,   // color of fourth vertex (R, G, B)
+	};
+  
+  glBufferData (GL_ARRAY_BUFFER, squareVertices.size () * sizeof(float),
+		squareVertices.data (),
+		GL_STATIC_DRAW);
+  // Tell the shaders how the data in the array is laid out
+  glEnableVertexAttribArray (POSITION_ATTRIB_INDEX);
+  // Positions have 2 parts, each are floats, and start at beginning of array
+  glVertexAttribPointer (POSITION_ATTRIB_INDEX, 2, GL_FLOAT, GL_FALSE, 0,
+			 reinterpret_cast<void*> (0));
+  glEnableVertexAttribArray (COLOR_ATTRIB_INDEX);
+  // Colors have 3 parts, each are floats, and start at 7th position in array
+  glVertexAttribPointer (COLOR_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 0,
+			 reinterpret_cast<void*> (8 * sizeof(float)));
   glBindVertexArray (0);
 }
 
@@ -356,6 +388,11 @@ drawScene (GLFWwindow* window)
   // Now draw the point
   glBindVertexArray (g_vaos[1]);
   glDrawArrays (GL_POINTS, 0, 1);
+  glBindVertexArray (0);
+
+    // Now draw the square
+  glBindVertexArray (g_vaos[2]);
+  glDrawArrays (GL_QUADS, 0, 4);
   glBindVertexArray (0);
 
   g_shaderProgram->disable ();
