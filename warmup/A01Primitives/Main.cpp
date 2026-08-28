@@ -138,6 +138,8 @@ void
 initGlfw ()
 {
   glfwSetErrorCallback (outputGlfwError);
+  // Use Wayland's X11 compatibility layer rather than Wayland itself.
+  glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
   if (!glfwInit ())
   {
     fprintf (stderr, "Failed to init GLFW -- exiting\n");
