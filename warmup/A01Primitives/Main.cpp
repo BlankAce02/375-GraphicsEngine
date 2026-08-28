@@ -1,6 +1,6 @@
 /* 
   Filename: Main.cpp
-  Authors: Gary M. Zoppetti, Ph.D. & Chad Hogg
+  Authors: Gary M. Zoppetti, Ph.D. & Chad Hogg, Calvin Becker
   Course: CSCI375
   Assignment: A01Primitives
   Description: A beginning OpenGL program that uses OpenGL 3.3 to draw a 
@@ -258,9 +258,9 @@ initScene ()
       0.0f, 0.5f,         // 2-d coordinates of first vertex (X, Y)
       -0.5f, -0.5f,       // 2-d coordinates of second vertex (X, Y)
       0.5f, -0.5f,        // 2-d coordinates of third vertex (X, Y)
-      1.0f, 0.0f, 0.0f,   // color of first vertex (R, G, B)
-      0.0f, 1.0f, 0.0f,   // color of second vertex (R, G, B)
-      0.0f, 0.0f, 1.0f    // color of third vertex (R, G, B)
+      0.0f, 1.0f, 1.0f,   // color of first vertex (R, G, B)
+      1.0f, 0.0f, 1.0f,   // color of second vertex (R, G, B)
+      1.0f, 1.0f, 0.0f    // color of third vertex (R, G, B)
 	};
   
   glBufferData (GL_ARRAY_BUFFER, triVertices.size () * sizeof(float),
@@ -279,7 +279,7 @@ initScene ()
 
   ///////////////////////////////////////////////////////////////////
   // Use a second VAO for point geometry
-  glPointSize (50);
+  glPointSize (25);
   glBindVertexArray (g_vaos[1]);
   GLuint pointVbo;
   glGenBuffers (1, &pointVbo);
