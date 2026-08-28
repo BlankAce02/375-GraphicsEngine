@@ -310,10 +310,10 @@ initScene ()
   glBindBuffer (GL_ARRAY_BUFFER, squareVbo);
   // 4 2D points, followed by 4 RGB colors
   std::vector<float> squareVertices {
-      -0.8f, 0.8f,         // 2-d coordinates of first vertex (X, Y)
-      -0.8f, 0.5f,       // 2-d coordinates of second vertex (X, Y)
-      -0.5f, 0.8f,        // 2-d coordinates of third vertex (X, Y)
-      -0.5f, 0.5f,        // 2-d coordinates of fourth vertex (X, Y)
+      -0.6f, 0.6f,         // 2-d coordinates of first vertex (X, Y)
+      -0.6f, -0.6f,       // 2-d coordinates of second vertex (X, Y)
+      0.6f, 0.6f,        // 2-d coordinates of third vertex (X, Y)
+      0.6f, -0.6f,        // 2-d coordinates of fourth vertex (X, Y)
       0.0f, 1.0f, 1.0f,   // color of first vertex (R, G, B)
       1.0f, 0.0f, 1.0f,   // color of second vertex (R, G, B)
       1.0f, 0.0f, 1.0f,    // color of third vertex (R, G, B)
@@ -436,5 +436,10 @@ outputGlfwError (int error, const char* description)
 /******************************************************************/
 
 /*
-    Question 1:
+    Question 1: What happens if your shape overlaps one of the others? Why do you think this behavior occurs?
+        The first shape appears over the second shape. I think this happens due to line 182
+        where depth test is enabled which means since the triangle is already occupying said pixels
+        it won't draw those pixels for the square.
+
+    Question 2: What happens if you use coordinates outside the range [-1, 1]? Why does this occur? 
 */
