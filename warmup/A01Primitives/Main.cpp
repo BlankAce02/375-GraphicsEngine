@@ -27,8 +27,8 @@
 /******************************************************************/
 // Type declarations/globals variables/prototypes
 
-// One VAO for the triangle, one for the point
-#define NUMBER_OF_VAOS 2
+// One VAO for the triangle, one for the point, one for the square
+#define NUMBER_OF_VAOS 3
 
 // The VAOs
 GLuint g_vaos[NUMBER_OF_VAOS];
@@ -312,12 +312,12 @@ initScene ()
   std::vector<float> squareVertices {
       -0.8f, 0.8f,         // 2-d coordinates of first vertex (X, Y)
       -0.8f, 0.5f,       // 2-d coordinates of second vertex (X, Y)
-      -0.5f, 0.5f,        // 2-d coordinates of third vertex (X, Y)
-      -0.5f, 0.8f,        // 2-d coordinates of fourth vertex (X, Y)
+      -0.5f, 0.8f,        // 2-d coordinates of third vertex (X, Y)
+      -0.5f, 0.5f,        // 2-d coordinates of fourth vertex (X, Y)
       0.0f, 1.0f, 1.0f,   // color of first vertex (R, G, B)
       1.0f, 0.0f, 1.0f,   // color of second vertex (R, G, B)
-      0.0f, 1.0f, 1.0f,    // color of third vertex (R, G, B)
-      1.0f, 0.0f, 1.0f,   // color of fourth vertex (R, G, B)
+      1.0f, 0.0f, 1.0f,    // color of third vertex (R, G, B)
+      0.0f, 1.0f, 1.0f,   // color of fourth vertex (R, G, B)
 	};
   
   glBufferData (GL_ARRAY_BUFFER, squareVertices.size () * sizeof(float),
@@ -392,7 +392,7 @@ drawScene (GLFWwindow* window)
 
     // Now draw the square
   glBindVertexArray (g_vaos[2]);
-  glDrawArrays (GL_QUADS, 0, 4);
+  glDrawArrays (GL_TRIANGLE_STRIP, 0, 4);
   glBindVertexArray (0);
 
   g_shaderProgram->disable ();
@@ -434,3 +434,7 @@ outputGlfwError (int error, const char* description)
 }
 
 /******************************************************************/
+
+/*
+    Question 1:
+*/
