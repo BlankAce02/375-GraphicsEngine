@@ -449,5 +449,10 @@ outputGlfwError (int error, const char* description)
         When I increased the w-coordinate it scaled the image down and when I decreased it it scaled
         the images up even pushing some of it past the screen edge.
         
-    
+    Question 4: Does changing the alpha value in the fragment shader have any visible effect? What change would you expect to see? 
+                See if you can figure out why your expectation does not match what you observe.
+        I would expect it to make the image more or less opaque.
+        When changed it did nothing the image didn't change.
+        After a bit of looking it looks like by default OpenGL ignores the alpha value unless blending is
+        enabled.
 */
