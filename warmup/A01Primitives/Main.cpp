@@ -310,10 +310,10 @@ initScene ()
   glBindBuffer (GL_ARRAY_BUFFER, squareVbo);
   // 4 2D points, followed by 4 RGB colors
   std::vector<float> squareVertices {
-      -1.3f, 0.9f,         // 2-d coordinates of first vertex (X, Y)
-      -1.3f, 0.3f,       // 2-d coordinates of second vertex (X, Y)
-      -0.7f, 0.9f,        // 2-d coordinates of third vertex (X, Y)
-      -0.7f, 0.3f,        // 2-d coordinates of fourth vertex (X, Y)
+      -0.8f, 0.8f,         // 2-d coordinates of first vertex (X, Y)
+      -0.8f, 0.3f,       // 2-d coordinates of second vertex (X, Y)
+      -0.3f, 0.8f,        // 2-d coordinates of third vertex (X, Y)
+      -0.3f, 0.3f,        // 2-d coordinates of fourth vertex (X, Y)
       0.0f, 1.0f, 1.0f,   // color of first vertex (R, G, B)
       1.0f, 0.0f, 1.0f,   // color of second vertex (R, G, B)
       1.0f, 0.0f, 1.0f,    // color of third vertex (R, G, B)
@@ -444,6 +444,10 @@ outputGlfwError (int error, const char* description)
     Question 2: What happens if you use coordinates outside the range [-1, 1]? Why does this occur? 
         The part outside of the range doesn't appear. This occurs as we are using normalized coordinates
         so anything appearing outside of the range [-1,1] is discarded.
+
+    Question 3: What happens if you increase or decrease the w-coordinate in the vertex shader?
+        When I increased the w-coordinate it scaled the image down and when I decreased it it scaled
+        the images up even pushing some of it past the screen edge.
         
     
 */

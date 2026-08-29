@@ -25,7 +25,7 @@ main ()
 {
   // Every vertex shader must write gl_Position
   // It is a 4-D vector (X, Y, Z, W)
-  gl_Position = vec4 (aPosition, 0.0, 1.0);
+  gl_Position = vec4 (aPosition, 0.0, 2.0);
   // We are choosinng to write a color also (R, G, B)
   vColor = aColor;
 }
