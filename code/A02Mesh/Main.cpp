@@ -1,6 +1,6 @@
 /// \file Main.cpp
 /// \brief Declaration of main function, helper functions, and helper classes.
-/// \author Gary M. Zopetti, Chad Hogg
+/// \author Gary M. Zopetti, Chad Hogg, Calvin Becker
 /// \version A02
 ///
 /// This is a fairly simple program that uses OpenGL 3.3 to draw a scene.  It
@@ -442,6 +442,14 @@ processKeys (GLFWwindow* window, int key, int scanCode, int action,
   else if (key == GLFW_KEY_S && action == GLFW_PRESS)
     g_camera->position.z += MOVEMENT_DELTA;
   // TODO: Add support for movement along x and y axes
+  if (key == GLFW_KEY_A && action == GLFW_PRESS)
+    g_camera->position.x -= MOVEMENT_DELTA;
+  else if (key == GLFW_KEY_D && action == GLFW_PRESS)
+    g_camera->position.x += MOVEMENT_DELTA;
+  if (key == GLFW_KEY_C && action == GLFW_PRESS)
+    g_camera->position.y -= MOVEMENT_DELTA;
+  else if (key == GLFW_KEY_F && action == GLFW_PRESS)
+    g_camera->position.y += MOVEMENT_DELTA;
 }
 
 /******************************************************************/
