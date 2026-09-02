@@ -324,10 +324,10 @@ initScene ()
   // 3 3D points, followed by 3 RGB colors
   std::vector<float> triVertices {
       0.0f, 5.0f, 0.0f,   // 3-d coordinates of first vertex (X, Y, Z)
-      -5.0f, -5.0f, 0.0f, // 3-d coordinates of second vertex (X, Y, Z)
-      5.0f, -5.0f, 0.0f,  // 3-d coordinates of third vertex (X, Y, Z)
       1.0f, 0.0f, 0.0f,   // color of first vertex (R, G, B)
+      -5.0f, -5.0f, 0.0f, // 3-d coordinates of second vertex (X, Y, Z)
       0.0f, 1.0f, 0.0f,   // color of second vertex (R, G, B)
+      5.0f, -5.0f, 0.0f,  // 3-d coordinates of third vertex (X, Y, Z)
       0.0f, 0.0f, 1.0f    // color of third vertex (R, G, B)
       };
   g_context->bufferData (GL_ARRAY_BUFFER, triVertices.size () * sizeof(float),
@@ -336,12 +336,12 @@ initScene ()
   // Tell the shaders how the data in the array is laid out
   g_context->enableVertexAttribArray (POSITION_ATTRIB_INDEX);
   // Positions have 3 parts, each are floats, and start at beginning of array
-  g_context->vertexAttribPointer (POSITION_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 0,
+  g_context->vertexAttribPointer (POSITION_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float),
 				  reinterpret_cast<void*> (0));
   g_context->enableVertexAttribArray (COLOR_ATTRIB_INDEX);
-  // Colors have 3 parts, each are floats, and start at 10th position in array
-  g_context->vertexAttribPointer (COLOR_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 0,
-				  reinterpret_cast<void*> (9 * sizeof(float)));
+  // Colors have 3 parts, each are floats, and start at 4th position in array
+  g_context->vertexAttribPointer (COLOR_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float),
+				  reinterpret_cast<void*> (3 * sizeof(float)));
   g_context->bindVertexArray (0);
 }
 
