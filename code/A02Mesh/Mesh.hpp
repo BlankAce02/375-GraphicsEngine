@@ -1,6 +1,6 @@
 /// \file Mesh.hpp
 /// \brief Declaration of Mesh class and any associated global functions.
-/// \author Chad Hogg
+/// \author Chad Hogg & Calvin Becker
 /// \version A02
 
 #ifndef MESH_HPP
@@ -75,6 +75,20 @@ private:
   OpenGLContext* m_context;
 
   // TODO: Add the other data members you think you will need here.
+  /// The OpenGL ID for the Vertex Array Object.
+  unsigned int m_vao;
+  
+  /// The OpenGL ID for the Vertex Buffer Object.
+  unsigned int m_vbo;
+  
+  /// Temporarily stores geometry data before it is sent to the GPU.
+  std::vector<float> m_geometry;
+  
+  /// The number of vertices to draw.
+  unsigned int m_vertexCount;
+  
+  /// Keeps track of whether prepareVao() has been called yet.
+  bool m_isPrepared;
 
 };
 

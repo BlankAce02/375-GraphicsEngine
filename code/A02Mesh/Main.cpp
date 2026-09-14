@@ -34,6 +34,7 @@
 // Local includes
 #include "RealOpenGLContext.hpp"
 #include "ShaderProgram.hpp"
+#include "Mesh.hpp"
 
 
 /******************************************************************/
@@ -69,7 +70,7 @@ OpenGLContext* g_context;
 ///
 /// This will be filled in initScene, and its contents need to be deleted in
 ///   releaseGlResources.
-std::vector<GLuint> g_vaos;
+std::vector<Mesh*> g_meshes;
 
 /// \brief The ShaderProgram that transforms and lights the primitives.
 ///
@@ -307,42 +308,25 @@ resetViewport (GLFWwindow* window, int width, int height)
 void
 initScene ()
 {
-  // These control how our C++ program communicates with the shaders
-  const GLint POSITION_ATTRIB_INDEX = 0;
-  const GLint COLOR_ATTRIB_INDEX = 1;
+  // 1. Create a new Mesh object (this handles genVertexArrays and genBuffers)
+  Mesh* triangleMesh = new Mesh (g_context);
 
-  const unsigned NUM_VAOS = 1;
-  g_vaos.resize (NUM_VAOS);
-  g_context->genVertexArrays (NUM_VAOS, g_vaos.data ());
-
-  //////////////////////////////
-  // Set up triangle geometry
-  g_context->bindVertexArray (g_vaos[0]);
-  GLuint triVbo;
-  g_context->genBuffers (1, &triVbo);
-  g_context->bindBuffer (GL_ARRAY_BUFFER, triVbo);
-  // 3 3D points, followed by 3 RGB colors
+  // 2. Define the triangle's vertices (X, Y, Z, R, G, B)
   std::vector<float> triVertices {
-      0.0f, 5.0f, 0.0f,   // 3-d coordinates of first vertex (X, Y, Z)
-      1.0f, 0.0f, 0.0f,   // color of first vertex (R, G, B)
-      -5.0f, -5.0f, 0.0f, // 3-d coordinates of second vertex (X, Y, Z)
-      0.0f, 1.0f, 0.0f,   // color of second vertex (R, G, B)
-      5.0f, -5.0f, 0.0f,  // 3-d coordinates of third vertex (X, Y, Z)
-      0.0f, 0.0f, 1.0f    // color of third vertex (R, G, B)
-      };
-  g_context->bufferData (GL_ARRAY_BUFFER, triVertices.size () * sizeof(float),
-			 triVertices.data (),
-			 GL_STATIC_DRAW);
-  // Tell the shaders how the data in the array is laid out
-  g_context->enableVertexAttribArray (POSITION_ATTRIB_INDEX);
-  // Positions have 3 parts, each are floats, and start at beginning of array
-  g_context->vertexAttribPointer (POSITION_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float),
-				  reinterpret_cast<void*> (0));
-  g_context->enableVertexAttribArray (COLOR_ATTRIB_INDEX);
-  // Colors have 3 parts, each are floats, and start at 4th position in array
-  g_context->vertexAttribPointer (COLOR_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float),
-				  reinterpret_cast<void*> (3 * sizeof(float)));
-  g_context->bindVertexArray (0);
+      0.0f, 5.0f, 0.0f,   
+      1.0f, 0.0f, 0.0f,   
+      -5.0f, -5.0f, 0.0f, 
+      0.0f, 1.0f, 0.0f,   
+      5.0f, -5.0f, 0.0f,  
+      0.0f, 0.0f, 1.0f    
+  };
+
+  // 3. Give the data to the mesh, and tell it to send it to the GPU
+  triangleMesh->addGeometry (triVertices);
+  triangleMesh->prepareVao ();
+
+  // 4. Store the mesh in our global list so drawScene can find it
+  g_meshes.push_back (triangleMesh);
 }
 
 /******************************************************************/
@@ -398,21 +382,14 @@ drawScene (GLFWwindow* window)
   g_context->clear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // Iterate over each object in scene and draw it
-  // The shader program is already enabled, but we do not want to
-  //   make that assumption in general.
-  g_shaderProgram->enable ();
-  // Set shader uniforms
-  // Only the model-view matrix needs set, since the projection is
-  //   already set and it will persist.
   // Create view matrix
   glm::mat4 modelView = glm::lookAt (g_camera->position, g_camera->at, g_camera->up);
-  g_shaderProgram->setUniformMatrix ("uModelView", modelView);
 
-  g_context->bindVertexArray (g_vaos[0]);
-  g_context->drawArrays (GL_TRIANGLES, 0, 3);
-  g_context->bindVertexArray (0);
+  for (Mesh* mesh : g_meshes)
+  {
+    mesh->draw (g_shaderProgram, modelView);
+  }
 
-  g_shaderProgram->disable ();
 
   // Swap the front and back buffers.
   // We draw to the back buffer, which is then swapped with the front
@@ -459,7 +436,12 @@ releaseGlResources ()
 {
   // Delete OpenGL resources, particularly important if program will
   //   continue running
-  g_context->deleteVertexArrays (g_vaos.size (), g_vaos.data ());
+  for (Mesh* mesh : g_meshes)
+  {
+    delete mesh;
+  }
+  g_meshes.clear ();
+
   delete g_camera;
   delete g_shaderProgram;
   delete g_context;
