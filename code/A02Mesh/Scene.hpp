@@ -1,6 +1,6 @@
 /// \file Scene.hpp
 /// \brief Declaration of Scene class and any associated global functions.
-/// \author Chad Hogg
+/// \author Chad Hogg & Calvin Becker
 /// \version A02
 
 #ifndef SCENE_HPP
@@ -8,6 +8,7 @@
 
 #include <memory>
 #include <string>
+#include <map>
 
 #include "Mesh.hpp"
 #include "ShaderProgram.hpp"
@@ -89,6 +90,7 @@ private:
   // TODO: Add the data member(s) you think you will need here.  A Mesh
   //   should be owned through a std::unique_ptr<Mesh>, since this Scene is
   //   responsible for freeing it.
+  std::map<std::string, std::unique_ptr<Mesh>> m_meshes;
 
 };
 

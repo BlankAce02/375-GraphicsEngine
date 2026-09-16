@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
+#include <memory>
 
 // Use GLEW so we can access the latest OpenGL functionality
 // Always include GLEW before GLFW!
@@ -34,7 +35,7 @@
 // Local includes
 #include "RealOpenGLContext.hpp"
 #include "ShaderProgram.hpp"
-#include "Mesh.hpp"
+#include "Scene.hpp"
 
 
 /******************************************************************/
@@ -70,7 +71,7 @@ OpenGLContext* g_context;
 ///
 /// This will be filled in initScene, and its contents need to be deleted in
 ///   releaseGlResources.
-std::vector<Mesh*> g_meshes;
+Scene* g_scene;
 
 /// \brief The ShaderProgram that transforms and lights the primitives.
 ///
@@ -308,25 +309,28 @@ resetViewport (GLFWwindow* window, int width, int height)
 void
 initScene ()
 {
-  // 1. Create a new Mesh object (this handles genVertexArrays and genBuffers)
-  Mesh* triangleMesh = new Mesh (g_context);
+  // 1. Create the Scene that will own every object in the world
+  g_scene = new Scene ();
 
-  // 2. Define the triangle's vertices (X, Y, Z, R, G, B)
+  // 2. Create a new Mesh object (this handles genVertexArrays and genBuffers)
+  std::unique_ptr<Mesh> triangleMesh = std::make_unique<Mesh> (g_context);
+
+  // 3. Define the triangle's vertices (X, Y, Z, R, G, B)
   std::vector<float> triVertices {
-      0.0f, 5.0f, 0.0f,   
-      1.0f, 0.0f, 0.0f,   
-      -5.0f, -5.0f, 0.0f, 
-      0.0f, 1.0f, 0.0f,   
-      5.0f, -5.0f, 0.0f,  
-      0.0f, 0.0f, 1.0f    
+      0.0f, 5.0f, 0.0f,
+      1.0f, 0.0f, 0.0f,
+      -5.0f, -5.0f, 0.0f,
+      0.0f, 1.0f, 0.0f,
+      5.0f, -5.0f, 0.0f,
+      0.0f, 0.0f, 1.0f
   };
 
-  // 3. Give the data to the mesh, and tell it to send it to the GPU
+  // 4. Give the data to the mesh, and tell it to send it to the GPU
   triangleMesh->addGeometry (triVertices);
   triangleMesh->prepareVao ();
 
-  // 4. Store the mesh in our global list so drawScene can find it
-  g_meshes.push_back (triangleMesh);
+  // 5. Hand the mesh to the Scene, which takes ownership of it from us
+  g_scene->add ("triangle", std::move (triangleMesh));
 }
 
 /******************************************************************/
@@ -381,15 +385,12 @@ drawScene (GLFWwindow* window)
 {
   g_context->clear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  // Iterate over each object in scene and draw it
   // Create view matrix
-  glm::mat4 modelView = glm::lookAt (g_camera->position, g_camera->at, g_camera->up);
+  glm::mat4 modelView = glm::lookAt (g_camera->position, g_camera->at,
+				     g_camera->up);
 
-  for (Mesh* mesh : g_meshes)
-  {
-    mesh->draw (g_shaderProgram, modelView);
-  }
-
+  // The Scene knows about every object in the world, so it does the iterating
+  g_scene->draw (g_shaderProgram, modelView);
 
   // Swap the front and back buffers.
   // We draw to the back buffer, which is then swapped with the front
@@ -436,11 +437,7 @@ releaseGlResources ()
 {
   // Delete OpenGL resources, particularly important if program will
   //   continue running
-  for (Mesh* mesh : g_meshes)
-  {
-    delete mesh;
-  }
-  g_meshes.clear ();
+  delete g_scene;
 
   delete g_camera;
   delete g_shaderProgram;
