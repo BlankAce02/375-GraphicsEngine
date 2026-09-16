@@ -36,6 +36,7 @@
 #include "RealOpenGLContext.hpp"
 #include "ShaderProgram.hpp"
 #include "Scene.hpp"
+#include "MyScene.hpp"
 
 
 /******************************************************************/
@@ -309,28 +310,8 @@ resetViewport (GLFWwindow* window, int width, int height)
 void
 initScene ()
 {
-  // 1. Create the Scene that will own every object in the world
-  g_scene = new Scene ();
-
-  // 2. Create a new Mesh object (this handles genVertexArrays and genBuffers)
-  std::unique_ptr<Mesh> triangleMesh = std::make_unique<Mesh> (g_context);
-
-  // 3. Define the triangle's vertices (X, Y, Z, R, G, B)
-  std::vector<float> triVertices {
-      0.0f, 5.0f, 0.0f,
-      1.0f, 0.0f, 0.0f,
-      -5.0f, -5.0f, 0.0f,
-      0.0f, 1.0f, 0.0f,
-      5.0f, -5.0f, 0.0f,
-      0.0f, 0.0f, 1.0f
-  };
-
-  // 4. Give the data to the mesh, and tell it to send it to the GPU
-  triangleMesh->addGeometry (triVertices);
-  triangleMesh->prepareVao ();
-
-  // 5. Hand the mesh to the Scene, which takes ownership of it from us
-  g_scene->add ("triangle", std::move (triangleMesh));
+  // Every detail of the scene is now in MyScene
+  g_scene = new MyScene (g_context);
 }
 
 /******************************************************************/
