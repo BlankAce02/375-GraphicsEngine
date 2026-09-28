@@ -65,8 +65,10 @@ public:
   ///   drawing.
   /// \param[in] viewMatrix The view matrix that should be used when drawing
   ///   the Scene.
+  /// \param[in] projectionMatrix The projection matrix that should be used
+  ///   when drawing the Scene.
   void
-  draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix);
+  draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix);
 
   /// \brief Tests whether or not this Scene contains a Mesh associated with a
   ///   name.

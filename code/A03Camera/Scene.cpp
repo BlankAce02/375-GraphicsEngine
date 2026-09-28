@@ -43,11 +43,11 @@ Scene::clear ()
 }
 
 void
-Scene::draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix)
+Scene::draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix)
 {
   for (const auto& pair : m_meshes)
   {
-    pair.second->draw (shaderProgram, viewMatrix);
+    pair.second->draw (shaderProgram, viewMatrix, projectionMatrix);
   }
 }
 

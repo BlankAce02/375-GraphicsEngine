@@ -59,15 +59,15 @@ public:
   prepareVao ();
 
   /// \brief Draws this Mesh in OpenGL.
-  /// \param[in] shaderProgram A pointer to the ShaderProgram that should
-  ///   be used.
   /// \param[in] viewMatrix The view matrix that should be used by itself as
   ///   the model-view matrix (there is not yet any model part).
+  /// \param[in] projectionMatrix The projection matrix that should be used.
   /// \pre This Mesh has been prepared.
   /// \post While the ShaderProgram was enabled, the viewMatrix has been set as
-  ///   the "uModelView" uniform matrix and the geometry has been drawn.
+  ///   the "uModelView" uniform matrix, the projectionMatrix has been set as
+  ///   the "uProjection" uniform matrix, and the geometry has been drawn.
   void
-  draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix);
+  draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix);
   
 private:
 

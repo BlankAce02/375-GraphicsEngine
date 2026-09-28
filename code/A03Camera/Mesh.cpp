@@ -80,7 +80,7 @@ Mesh::prepareVao ()
 }
 
 void
-Mesh::draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix)
+Mesh::draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix, const glm::mat4& projectionMatrix)
 {
   // Precondition: This Mesh has been prepared.
   if (!m_isPrepared)
@@ -91,6 +91,7 @@ Mesh::draw (ShaderProgram* shaderProgram, const glm::mat4& viewMatrix)
   // Enable the shader program and set the view matrix uniform
   shaderProgram->enable ();
   shaderProgram->setUniformMatrix ("uModelView", viewMatrix);
+  shaderProgram->setUniformMatrix ("uProjection", projectionMatrix);
 
   // Bind this mesh's VAO and draw its triangles
   m_context->bindVertexArray (m_vao);

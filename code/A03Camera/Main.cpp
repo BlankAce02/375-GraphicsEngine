@@ -322,11 +322,7 @@ initCamera ()
   float farZ = 40.0f;
   float aspectRatio = 1200.0f / 900;
   float verticalFovDegrees = 50.0f;
-  g_camera = new Camera (eyePosition, localBackDirection, nearZ, farZ,
-			 aspectRatio, verticalFovDegrees);
-  // Enable shader program so we can set uniforms
-  g_shaderProgram->enable ();
-  g_shaderProgram->setUniformMatrix ("uProjection", g_camera->getProjectionMatrix ());
+  g_camera = new Camera (eyePosition, localBackDirection, nearZ, farZ, aspectRatio, verticalFovDegrees);
 }
 
 /******************************************************************/
@@ -345,7 +341,7 @@ drawScene (GLFWwindow* window)
   g_context->clear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // The Scene knows about every object in the world, so it does the iterating
-  g_scene->draw (g_shaderProgram, g_camera->getViewMatrix ());
+  g_scene->draw (g_shaderProgram, g_camera->getViewMatrix (), g_camera->getProjectionMatrix ());
 
   // Swap the front and back buffers.
   // We draw to the back buffer, which is then swapped with the front
