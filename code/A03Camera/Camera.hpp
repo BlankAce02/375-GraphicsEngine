@@ -100,6 +100,16 @@ public:
   resetPose ();
 
 private:
+  
+  /// \brief Recomputes the local right and up vectors so that all three
+  ///   orientation vectors are orthonormal to each other.
+  /// \pre The local back vector has been set to a non-zero vector that is not
+  ///   parallel to the world up vector.
+  /// \post The three orientation vectors have length 1 and are mutually
+  ///   perpendicular.
+  /// \post The view matrix has been marked as out of date.
+  void
+  calculateOrthonormalBasis ();
 
   /// The location of the camera.
   glm::vec3 m_eyePosition;
@@ -115,6 +125,14 @@ private:
   /// The view matrix.
   glm::mat4 m_viewMatrix;
 
+  /// The location the camera was constructed with, needed by resetPose.
+  glm::vec3 m_originalEyePosition;
+  /// The back vector the camera was constructed with, needed by resetPose.
+  glm::vec3 m_originalBackDirection;
+
+  /// Whether or not the pose has changed since the view matrix was built.
+  ///   When true, the view matrix must be rebuilt before it is used again.
+  bool m_viewMatrixIsStale;
 };
 
 #endif//CAMERA_HPP
