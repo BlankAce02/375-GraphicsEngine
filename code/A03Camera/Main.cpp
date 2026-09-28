@@ -365,7 +365,9 @@ processKeys (GLFWwindow* window, int key, int scanCode, int action,
   }
 
   // Translate camera/eye point using WASD, C, and F keys
+  // Rotate the camera using the J and L keys
   const float MOVEMENT_DELTA = 1.0f;
+  const float ANGLE_DELTA = 5.0f;
   if (key == GLFW_KEY_W && action == GLFW_PRESS)
     g_camera->moveBack (-MOVEMENT_DELTA);
   else if (key == GLFW_KEY_S && action == GLFW_PRESS)
@@ -378,6 +380,14 @@ processKeys (GLFWwindow* window, int key, int scanCode, int action,
     g_camera->moveUp (-MOVEMENT_DELTA);
   else if (key == GLFW_KEY_F && action == GLFW_PRESS)
     g_camera->moveUp (MOVEMENT_DELTA);
+  // Rotate the camera counterclockwise or clockwise around its up vector
+  if (key == GLFW_KEY_J && action == GLFW_PRESS)
+    g_camera->yaw (ANGLE_DELTA);
+  else if (key == GLFW_KEY_L && action == GLFW_PRESS)
+    g_camera->yaw (-ANGLE_DELTA);
+  // Return the camera to where it started
+  if (key == GLFW_KEY_R && action == GLFW_PRESS)
+    g_camera->resetPose ();
 }
 
 /******************************************************************/
