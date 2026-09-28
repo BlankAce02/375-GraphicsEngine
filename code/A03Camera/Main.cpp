@@ -37,26 +37,7 @@
 #include "ShaderProgram.hpp"
 #include "Scene.hpp"
 #include "MyScene.hpp"
-
-
-/******************************************************************/
-// Local types
-
-/// \brief The location and orientation through which we view the Scene.
-///
-/// This will be replaced in a future assignment with a much more robust and
-///   interesting version, but is sufficient for now.
-struct Camera
-{
-  /// The location of this Camera in world coordinates.
-  glm::vec3 position;
-  /// The point in world coordinates that this Camera is focusing on.
-  glm::vec3 at;
-  /// The direction in world coordinates that this Camera considers to be up.
-  glm::vec3 up;
-  /// A projection matrix for this Camera.
-  glm::mat4 projection;
-};
+#include "Camera.hpp"
 
 
 /******************************************************************/
@@ -332,23 +313,20 @@ initShaders ()
 void
 initCamera ()
 {
-  g_camera = new Camera ();
-  // Define the projection, which will remain constant
-  float verticalFov = glm::radians (50.0f);
-  float aspectRatio = 1200.0f / 900;
-  // Near plane
+  // Define the camera's pose.  Looking down the negative Z axis means that
+  //   the direction the camera considers to be back is the positive Z axis.
+  glm::vec3 eyePosition (0.0f, 0.0f, 12.0f);
+  glm::vec3 localBackDirection (0.0f, 0.0f, 1.0f);
+  // Define the viewing frustum, which will remain constant.
   float nearZ = 0.01f;
-  // Far plane
   float farZ = 40.0f;
-  g_camera->projection = glm::perspective (verticalFov, aspectRatio, nearZ,
-					   farZ);
+  float aspectRatio = 1200.0f / 900;
+  float verticalFovDegrees = 50.0f;
+  g_camera = new Camera (eyePosition, localBackDirection, nearZ, farZ,
+			 aspectRatio, verticalFovDegrees);
   // Enable shader program so we can set uniforms
   g_shaderProgram->enable ();
-  g_shaderProgram->setUniformMatrix ("uProjection", g_camera->projection);
-  // Define the camera's coordinate system
-  g_camera->position = glm::vec3 (0, 0, 12.0f);
-  g_camera->at = glm::vec3 (0, 0, 0);
-  g_camera->up = glm::vec3 (0, 1, 0);
+  g_shaderProgram->setUniformMatrix ("uProjection", g_camera->getProjectionMatrix ());
 }
 
 /******************************************************************/
@@ -366,12 +344,8 @@ drawScene (GLFWwindow* window)
 {
   g_context->clear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  // Create view matrix
-  glm::mat4 modelView = glm::lookAt (g_camera->position, g_camera->at,
-				     g_camera->up);
-
   // The Scene knows about every object in the world, so it does the iterating
-  g_scene->draw (g_shaderProgram, modelView);
+  g_scene->draw (g_shaderProgram, g_camera->getViewMatrix ());
 
   // Swap the front and back buffers.
   // We draw to the back buffer, which is then swapped with the front
@@ -394,21 +368,20 @@ processKeys (GLFWwindow* window, int key, int scanCode, int action,
     return;
   }
 
-  // Translate camera/eye point using WASD keys
+  // Translate camera/eye point using WASD, C, and F keys
   const float MOVEMENT_DELTA = 1.0f;
   if (key == GLFW_KEY_W && action == GLFW_PRESS)
-    g_camera->position.z -= MOVEMENT_DELTA;
+    g_camera->moveBack (-MOVEMENT_DELTA);
   else if (key == GLFW_KEY_S && action == GLFW_PRESS)
-    g_camera->position.z += MOVEMENT_DELTA;
-  // TODO: Add support for movement along x and y axes
+    g_camera->moveBack (MOVEMENT_DELTA);
   if (key == GLFW_KEY_A && action == GLFW_PRESS)
-    g_camera->position.x -= MOVEMENT_DELTA;
+    g_camera->moveRight (-MOVEMENT_DELTA);
   else if (key == GLFW_KEY_D && action == GLFW_PRESS)
-    g_camera->position.x += MOVEMENT_DELTA;
+    g_camera->moveRight (MOVEMENT_DELTA);
   if (key == GLFW_KEY_C && action == GLFW_PRESS)
-    g_camera->position.y -= MOVEMENT_DELTA;
+    g_camera->moveUp (-MOVEMENT_DELTA);
   else if (key == GLFW_KEY_F && action == GLFW_PRESS)
-    g_camera->position.y += MOVEMENT_DELTA;
+    g_camera->moveUp (MOVEMENT_DELTA);
 }
 
 /******************************************************************/
