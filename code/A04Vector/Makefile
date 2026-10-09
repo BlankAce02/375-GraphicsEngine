@@ -56,7 +56,7 @@ MAKEDEPEND := $(CXX) $(CPPFLAGS) $(CXXFLAGS) -MM -MP
 COURSE := 375-f26
 
 # The name of the current assignment.
-ASSIGNMENT := a03camera
+ASSIGNMENT := a04vector
 
 #############################################################
 # Rules
