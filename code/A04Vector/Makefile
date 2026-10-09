@@ -38,7 +38,7 @@ LDLIBS := -lGLEW -lglfw -lGL
 endif
 
 # All source files, separated by spaces. Don't include header files. 
-SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp Vector3.cpp
+SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp Vector3.cpp KeyBuffer.cpp
 
 # Extension for source files. Do NOT modify.
 SOURCESUFFIX := cpp

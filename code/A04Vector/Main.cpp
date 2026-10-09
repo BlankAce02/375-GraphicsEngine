@@ -38,6 +38,7 @@
 #include "Scene.hpp"
 #include "MyScene.hpp"
 #include "Camera.hpp"
+#include "KeyBuffer.hpp"
 #include "Vector3.hpp"
 
 
@@ -67,6 +68,11 @@ ShaderProgram* g_shaderProgram;
 /// This should be allocated in ::initCamera and deallocated in
 ///   ::releaseGlResources.
 Camera* g_camera;
+
+/// \brief Which keys are currently held down.
+///
+/// This is updated by ::recordKeys and read by ::processKeys.
+KeyBuffer g_keyBuffer;
 
 /******************************************************************/
 // Function prototypes
@@ -124,15 +130,21 @@ updateScene (double time);
 void
 drawScene (GLFWwindow* window);
 
-/// \brief Responds to any user input.  This should be set as a callback.
+/// \brief Records which keys are pressed or released.  This should be set as
+///   a callback.
 /// \param[in] window The GLFWwindow the input came from.
 /// \param[in] key The key that was pressed or released.
 /// \param[in] scanCode The system-specific scancode of the key.
 /// \param[in] action What happened to the key.
 /// \param[in] modifiers Which modifier keys were depressed.
 void
-processKeys (GLFWwindow* window, int key, int scanCode, int action,
-	     int modifiers);
+recordKeys (GLFWwindow* window, int key, int scanCode, int action,
+	    int modifiers);
+
+/// \brief Moves the camera based on which keys are held down.  This should
+///   be called for every frame.
+void
+processKeys ();
 
 /// \brief Cleans up all resources as program exits.
 void
@@ -169,6 +181,7 @@ main (int argc, char* argv[])
     // Process events in the event queue, which results in callbacks
     //   being invoked.
     glfwPollEvents ();
+    processKeys ();
   }
 
   releaseGlResources ();
@@ -238,7 +251,7 @@ initWindow (GLFWwindow*& window)
   glfwMakeContextCurrent (window);
   // Swap buffers after 1 frame
   glfwSwapInterval (1);
-  glfwSetKeyCallback (window, processKeys);
+  glfwSetKeyCallback (window, recordKeys);
   glfwSetFramebufferSizeCallback (window, resetViewport);
 
   // Specify background color
@@ -354,8 +367,8 @@ drawScene (GLFWwindow* window)
 /******************************************************************/
 
 void
-processKeys (GLFWwindow* window, int key, int scanCode, int action,
-	     int modifiers)
+recordKeys (GLFWwindow* window, int key, int scanCode, int action,
+	    int modifiers)
 {
   // Actions are GLFW_PRESS, GLFW_RELEASE, and GLFW_REPEAT
   // Exit if ESC is pressed
@@ -365,29 +378,44 @@ processKeys (GLFWwindow* window, int key, int scanCode, int action,
     return;
   }
 
+  // Only remember the key's state; the movement happens in processKeys.
+  //   GLFW_REPEAT is ignored because the key is already recorded as down.
+  if (action == GLFW_PRESS)
+    g_keyBuffer.setKeyDown (key);
+  else if (action == GLFW_RELEASE)
+    g_keyBuffer.setKeyUp (key);
+}
+
+/******************************************************************/
+
+void
+processKeys ()
+{
   // Translate camera/eye point using WASD, C, and F keys
   // Rotate the camera using the J and L keys
-  const float MOVEMENT_DELTA = 1.0f;
-  const float ANGLE_DELTA = 5.0f;
-  if (key == GLFW_KEY_W && action == GLFW_PRESS)
+  // These are applied every frame a key is held, so they are much smaller
+  //   than the old per-keypress amounts.
+  const float MOVEMENT_DELTA = 0.03f;
+  const float ANGLE_DELTA = 0.2f;
+  if (g_keyBuffer.isKeyDown (GLFW_KEY_W))
     g_camera->moveBack (-MOVEMENT_DELTA);
-  else if (key == GLFW_KEY_S && action == GLFW_PRESS)
+  else if (g_keyBuffer.isKeyDown (GLFW_KEY_S))
     g_camera->moveBack (MOVEMENT_DELTA);
-  if (key == GLFW_KEY_A && action == GLFW_PRESS)
+  if (g_keyBuffer.isKeyDown (GLFW_KEY_A))
     g_camera->moveRight (-MOVEMENT_DELTA);
-  else if (key == GLFW_KEY_D && action == GLFW_PRESS)
+  else if (g_keyBuffer.isKeyDown (GLFW_KEY_D))
     g_camera->moveRight (MOVEMENT_DELTA);
-  if (key == GLFW_KEY_C && action == GLFW_PRESS)
+  if (g_keyBuffer.isKeyDown (GLFW_KEY_C))
     g_camera->moveUp (-MOVEMENT_DELTA);
-  else if (key == GLFW_KEY_F && action == GLFW_PRESS)
+  else if (g_keyBuffer.isKeyDown (GLFW_KEY_F))
     g_camera->moveUp (MOVEMENT_DELTA);
   // Rotate the camera counterclockwise or clockwise around its up vector
-  if (key == GLFW_KEY_J && action == GLFW_PRESS)
+  if (g_keyBuffer.isKeyDown (GLFW_KEY_J))
     g_camera->yaw (ANGLE_DELTA);
-  else if (key == GLFW_KEY_L && action == GLFW_PRESS)
+  else if (g_keyBuffer.isKeyDown (GLFW_KEY_L))
     g_camera->yaw (-ANGLE_DELTA);
   // Return the camera to where it started
-  if (key == GLFW_KEY_R && action == GLFW_PRESS)
+  if (g_keyBuffer.isKeyDown (GLFW_KEY_R))
     g_camera->resetPose ();
 }
 
