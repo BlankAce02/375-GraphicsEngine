@@ -38,7 +38,7 @@ LDLIBS := -lGLEW -lglfw -lGL
 endif
 
 # All source files, separated by spaces. Don't include header files. 
-SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp
+SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp Vector3.cpp
 
 # Extension for source files. Do NOT modify.
 SOURCESUFFIX := cpp
@@ -71,6 +71,9 @@ $(EXEC) : $(OBJS)
 	$(LINK) $(LDFLAGS) $(LDPATHS) $^ -o $@ $(LDLIBS)
 
 -include Makefile.deps
+
+TestVector3.out : TestVector3.cpp Vector3.cpp Vector3.hpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o TestVector3.out TestVector3.cpp Vector3.cpp -lCatch2Main -lCatch2
 
 #############################################################
 
