@@ -1,15 +1,15 @@
 /// \file Camera.hpp
 /// \brief Declaration of Camera class and any associated global functions.
-/// \author Chad Hogg
-/// \version A03
+/// \author Chad Hogg & Calvin Becker
+/// \version A04
 
 #ifndef CAMERA_HPP
 #define CAMERA_HPP
 
-#include <glm/vec3.hpp>
 #include <glm/mat4x4.hpp>
 
 #include "OpenGLContext.hpp"
+#include "Vector3.hpp"
 
 /// \brief An eye that is viewing the scene.
 class Camera
@@ -33,7 +33,7 @@ public:
   /// \post All of the parameters have been copied into their respective data
   ///   members, and the local right and up have been calculated to be
   ///   orthonormal to the local back.
-  Camera (const glm::vec3& eyePosition, const glm::vec3& localBackDirection,
+  Camera (const Vector3& eyePosition, const Vector3& localBackDirection,
 	  float nearClipPlaneDistance, float farClipPlaneDistance,
 	  float aspectRatio, float verticalFieldOfViewDegrees);
 
@@ -44,7 +44,7 @@ public:
   /// \param[in] position The new position of the camera.
   /// \post The camera's location has been changed.
   void
-  setPosition (const glm::vec3& position);
+  setPosition (const Vector3& position);
 
   /// \brief Moves the position (eye point) of the camera right or left.
   /// \param[in] distance How far to move along the right vector.
@@ -112,13 +112,13 @@ private:
   calculateOrthonormalBasis ();
 
   /// The location of the camera.
-  glm::vec3 m_eyePosition;
+  Vector3 m_eyePosition;
   /// A vector pointing back from the camera.
-  glm::vec3 m_localBackDirection;
+  Vector3 m_localBackDirection;
   /// A vector pointing right from the camera.
-  glm::vec3 m_localRightDirection;
+  Vector3 m_localRightDirection;
   /// A vector pointing up from the camera.
-  glm::vec3 m_localUpDirection;
+  Vector3 m_localUpDirection;
 
   /// The projection matrix.
   glm::mat4 m_projectionMatrix;
@@ -126,9 +126,9 @@ private:
   glm::mat4 m_viewMatrix;
 
   /// The location the camera was constructed with, needed by resetPose.
-  glm::vec3 m_originalEyePosition;
+  Vector3 m_originalEyePosition;
   /// The back vector the camera was constructed with, needed by resetPose.
-  glm::vec3 m_originalBackDirection;
+  Vector3 m_originalBackDirection;
 
   /// Whether or not the pose has changed since the view matrix was built.
   ///   When true, the view matrix must be rebuilt before it is used again.

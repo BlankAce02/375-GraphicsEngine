@@ -1,7 +1,7 @@
 /// \file Main.cpp
 /// \brief Declaration of main function, helper functions, and helper classes.
 /// \author Gary M. Zopetti, Chad Hogg, Calvin Becker
-/// \version A02
+/// \version A04
 ///
 /// This is a fairly simple program that uses OpenGL 3.3 to draw a scene.  It
 ///   allows limited movement of a very simple virtual camera.
@@ -38,6 +38,7 @@
 #include "Scene.hpp"
 #include "MyScene.hpp"
 #include "Camera.hpp"
+#include "Vector3.hpp"
 
 
 /******************************************************************/
@@ -315,8 +316,8 @@ initCamera ()
 {
   // Define the camera's pose.  Looking down the negative Z axis means that
   //   the direction the camera considers to be back is the positive Z axis.
-  glm::vec3 eyePosition (0.0f, 0.0f, 12.0f);
-  glm::vec3 localBackDirection (0.0f, 0.0f, 1.0f);
+  Vector3 eyePosition (0.0f, 0.0f, 12.0f);
+  Vector3 localBackDirection (0.0f, 0.0f, 1.0f);
   // Define the viewing frustum, which will remain constant.
   float nearZ = 0.01f;
   float farZ = 40.0f;
