@@ -75,6 +75,9 @@ $(EXEC) : $(OBJS)
 TestVector3.out : TestVector3.cpp Vector3.cpp Vector3.hpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o TestVector3.out TestVector3.cpp Vector3.cpp -lCatch2Main -lCatch2
 
+TestMatrix3.out : TestMatrix3.cpp Matrix3.cpp Matrix3.hpp Vector3.cpp Vector3.hpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o TestMatrix3.out TestMatrix3.cpp Matrix3.cpp Vector3.cpp -lCatch2Main -lCatch2
+
 #############################################################
 
 .PHONY : clean submit handin.zip
