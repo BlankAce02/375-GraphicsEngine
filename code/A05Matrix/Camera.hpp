@@ -1,7 +1,7 @@
 /// \file Camera.hpp
 /// \brief Declaration of Camera class and any associated global functions.
 /// \author Chad Hogg & Calvin Becker
-/// \version A04
+/// \version A05
 
 #ifndef CAMERA_HPP
 #define CAMERA_HPP
@@ -9,6 +9,7 @@
 #include <glm/mat4x4.hpp>
 
 #include "OpenGLContext.hpp"
+#include "Matrix3.hpp"
 #include "Vector3.hpp"
 
 /// \brief An eye that is viewing the scene.
@@ -70,6 +71,18 @@ public:
   void
   yaw (float degrees);
 
+  /// \brief Rotates the camera counterclockwise around the right vector.
+  /// \param[in] degrees How far to rotate.
+  /// \post The camera's orientation has changed.
+  void
+  pitch (float degrees);
+
+  /// \brief Rotates the camera counterclockwise around the back vector.
+  /// \param[in] degrees How far to rotate.
+  /// \post The camera's orientation has changed.
+  void
+  roll (float degrees);
+
   /// \brief Gets the view matrix, recalculating it only if necessary.
   /// \return A view matrix based on the camera's location and axis vectors.
   glm::mat4
@@ -100,25 +113,30 @@ public:
   resetPose ();
 
 private:
-  
-  /// \brief Recomputes the local right and up vectors so that all three
-  ///   orientation vectors are orthonormal to each other.
-  /// \pre The local back vector has been set to a non-zero vector that is not
-  ///   parallel to the world up vector.
+
+  /// \brief Rebuilds the orientation so that right and up are orthonormal to
+  ///   the given back vector, using the world up direction as a guide.
+  /// \param[in] localBackDirection The direction the back vector should point.
+  /// \pre localBackDirection is a non-zero vector that is not parallel to the
+  ///   world up vector.
   /// \post The three orientation vectors have length 1 and are mutually
   ///   perpendicular.
   /// \post The view matrix has been marked as out of date.
   void
-  calculateOrthonormalBasis ();
+  calculateOrthonormalBasis (const Vector3& localBackDirection);
+
+  /// \brief Rotates the camera's orientation by a rotation expressed in its
+  ///   own local coordinates.
+  /// \param[in] localRotation A rotation around one of the local axes.
+  /// \post The orientation has changed and the view matrix is out of date.
+  void
+  rotateLocal (const Matrix3& localRotation);
 
   /// The location of the camera.
   Vector3 m_eyePosition;
-  /// A vector pointing back from the camera.
-  Vector3 m_localBackDirection;
-  /// A vector pointing right from the camera.
-  Vector3 m_localRightDirection;
-  /// A vector pointing up from the camera.
-  Vector3 m_localUpDirection;
+  /// The camera's orientation: its columns are the local right, up, and back
+  ///   vectors.
+  Matrix3 m_orientation;
 
   /// The projection matrix.
   glm::mat4 m_projectionMatrix;

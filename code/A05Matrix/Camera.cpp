@@ -1,14 +1,10 @@
 /// \file Camera.cpp
 /// \brief Implementation of the Camera class.
 /// \author Calvin Becker
-/// \version A04
-
-// Needed for the vector-rotating version of glm::rotate.
-#define GLM_ENABLE_EXPERIMENTAL
+/// \version A05
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/trigonometric.hpp>
-#include <glm/gtx/rotate_vector.hpp>
 
 #include "Camera.hpp"
 
@@ -25,24 +21,15 @@ namespace
     {
       return glm::vec3 (v.m_x, v.m_y, v.m_z);
     }
-
-    /// \brief Converts a glm::vec3 to a Vector3, for results of GLM functions.
-    /// \param[in] v The vector to convert.
-    /// \return A Vector3 with the same components as v.
-    Vector3
-    fromGlm (const glm::vec3& v)
-    {
-      return Vector3 (v.x, v.y, v.z);
-    }
 }
 
-Camera::Camera (const Vector3& eyePosition, const Vector3& localBackDirection, float nearClipPlaneDistance, 
+Camera::Camera (const Vector3& eyePosition, const Vector3& localBackDirection, float nearClipPlaneDistance,
         float farClipPlaneDistance, float aspectRatio, float verticalFieldOfViewDegrees)
-       :m_eyePosition (eyePosition), m_localBackDirection (localBackDirection), m_localRightDirection (),
-        m_localUpDirection (), m_projectionMatrix (), m_viewMatrix(), m_originalEyePosition (eyePosition),
-        m_originalBackDirection (localBackDirection), m_viewMatrixIsStale (true)
+       :m_eyePosition (eyePosition), m_orientation (), m_projectionMatrix (), m_viewMatrix(),
+        m_originalEyePosition (eyePosition), m_originalBackDirection (localBackDirection),
+        m_viewMatrixIsStale (true)
 {
-  calculateOrthonormalBasis();
+  calculateOrthonormalBasis (localBackDirection);
   setProjection (verticalFieldOfViewDegrees, aspectRatio, nearClipPlaneDistance, farClipPlaneDistance);
 }
 
@@ -52,17 +39,13 @@ Camera::~Camera ()
 }
 
 void
-Camera::calculateOrthonormalBasis ()
+Camera::calculateOrthonormalBasis (const Vector3& localBackDirection)
 {
-  // The cross product of any two vectors is perpendicular to both of them, so
-  //   two cross products are enough to build a mutually perpendicular set.
-  //   This fails only if local back happens to be parallel to world up.
-  m_localRightDirection = WORLD_UP_DIRECTION.cross (m_localBackDirection);
-  m_localUpDirection = m_localBackDirection.cross (m_localRightDirection);
-  // Perpendicular is not enough -- they must also all have length 1.
-  m_localBackDirection.normalize ();
-  m_localRightDirection.normalize ();
-  m_localUpDirection.normalize ();
+  // The 2-vector constructor computes right = worldUp x back, and then
+  //   orthonormalizing normalizes back, recomputes right = up x back, and
+  //   recomputes up = back x right.  This fails only if back happens to be
+  //   parallel to world up.
+  m_orientation = Matrix3 (WORLD_UP_DIRECTION, localBackDirection, true);
   // The orientation is part of the pose, so the view matrix is out of date.
   m_viewMatrixIsStale = true;
 }
@@ -77,30 +60,61 @@ Camera::setPosition (const Vector3& position)
 void
 Camera::moveRight (float distance)
 {
-  setPosition(m_eyePosition + distance * m_localRightDirection);
+  setPosition(m_eyePosition + distance * m_orientation.getRight ());
 }
 
 void
 Camera::moveUp (float distance)
 {
-  setPosition(m_eyePosition + distance * m_localUpDirection);
+  setPosition(m_eyePosition + distance * m_orientation.getUp ());
 }
 
 void
 Camera::moveBack (float distance)
 {
-  setPosition(m_eyePosition + distance * m_localBackDirection);
+  setPosition(m_eyePosition + distance * m_orientation.getBack ());
+}
+
+void
+Camera::rotateLocal (const Matrix3& localRotation)
+{
+  // m_orientation maps local coordinates to world coordinates, so applying a
+  //   rotation on the right rotates around the camera's own axes rather than
+  //   the world's.  E.g., with a Y rotation, the new right column becomes
+  //   cos * right - sin * back, while up is left alone.
+  m_orientation *= localRotation;
+  // Repeated multiplication slowly accumulates rounding error, so keep the
+  //   basis from drifting away from orthonormal.
+  m_orientation.orthonormalize ();
+  m_viewMatrixIsStale = true;
 }
 
 void
 Camera::yaw (float degrees)
 {
-  float radians = glm::radians (degrees);
-  // Yawing spins the camera about its own up vector, so up is unchanged and the other two vectors rotate around it.
-  glm::vec3 up = toGlm (m_localUpDirection);
-  m_localBackDirection = fromGlm (glm::rotate (toGlm (m_localBackDirection), radians, up));
-  m_localRightDirection = fromGlm (glm::rotate (toGlm (m_localRightDirection), radians, up));
-  m_viewMatrixIsStale = true;
+  // Yawing spins the camera about its own up vector.
+  Matrix3 rotation;
+  rotation.setToRotationY (degrees);
+  rotateLocal (rotation);
+}
+
+void
+Camera::pitch (float degrees)
+{
+  // Pitching spins the camera about its own right vector; a positive angle
+  //   tips the forward direction toward up.
+  Matrix3 rotation;
+  rotation.setToRotationX (degrees);
+  rotateLocal (rotation);
+}
+
+void
+Camera::roll (float degrees)
+{
+  // Rolling spins the camera about its own back vector.
+  Matrix3 rotation;
+  rotation.setToRotationZ (degrees);
+  rotateLocal (rotation);
 }
 
 glm::mat4
@@ -110,8 +124,8 @@ Camera::getViewMatrix ()
   if (m_viewMatrixIsStale)
   {
     // atPosition just needs to be a point in front of the camera
-    Vector3 atPosition = m_eyePosition - m_localBackDirection;
-    m_viewMatrix = glm::lookAt (toGlm (m_eyePosition), toGlm (atPosition), toGlm (m_localUpDirection));
+    Vector3 atPosition = m_eyePosition + m_orientation.getForward ();
+    m_viewMatrix = glm::lookAt (toGlm (m_eyePosition), toGlm (atPosition), toGlm (m_orientation.getUp ()));
     m_viewMatrixIsStale = false;
   }
   return m_viewMatrix;
@@ -133,6 +147,5 @@ void
 Camera::resetPose ()
 {
   setPosition (m_originalEyePosition);
-  m_localBackDirection = m_originalBackDirection;
-  calculateOrthonormalBasis ();
+  calculateOrthonormalBasis (m_originalBackDirection);
 }

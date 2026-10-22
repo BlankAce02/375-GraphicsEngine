@@ -38,7 +38,7 @@ LDLIBS := -lGLEW -lglfw -lGL
 endif
 
 # All source files, separated by spaces. Don't include header files. 
-SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp Vector3.cpp KeyBuffer.cpp
+SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp Vector3.cpp KeyBuffer.cpp Matrix3.cpp
 
 # Extension for source files. Do NOT modify.
 SOURCESUFFIX := cpp
@@ -56,7 +56,7 @@ MAKEDEPEND := $(CXX) $(CPPFLAGS) $(CXXFLAGS) -MM -MP
 COURSE := 375-f26
 
 # The name of the current assignment.
-ASSIGNMENT := a04vector
+ASSIGNMENT := a05matrix
 
 #############################################################
 # Rules

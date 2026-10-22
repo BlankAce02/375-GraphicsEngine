@@ -392,7 +392,7 @@ void
 processKeys ()
 {
   // Translate camera/eye point using WASD, C, and F keys
-  // Rotate the camera using the J and L keys
+  // Rotate the camera using the J, L, I, K, N, and M keys
   // These are applied every frame a key is held, so they are much smaller
   //   than the old per-keypress amounts.
   const float MOVEMENT_DELTA = 0.03f;
@@ -414,6 +414,16 @@ processKeys ()
     g_camera->yaw (ANGLE_DELTA);
   else if (g_keyBuffer.isKeyDown (GLFW_KEY_L))
     g_camera->yaw (-ANGLE_DELTA);
+  // Look up or down by rotating around the camera's right vector
+  if (g_keyBuffer.isKeyDown (GLFW_KEY_I))
+    g_camera->pitch (ANGLE_DELTA);
+  else if (g_keyBuffer.isKeyDown (GLFW_KEY_K))
+    g_camera->pitch (-ANGLE_DELTA);
+  // Roll counterclockwise or clockwise around the camera's back vector
+  if (g_keyBuffer.isKeyDown (GLFW_KEY_N))
+    g_camera->roll (ANGLE_DELTA);
+  else if (g_keyBuffer.isKeyDown (GLFW_KEY_M))
+    g_camera->roll (-ANGLE_DELTA);
   // Return the camera to where it started
   if (g_keyBuffer.isKeyDown (GLFW_KEY_R))
     g_camera->resetPose ();
