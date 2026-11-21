@@ -85,6 +85,9 @@ public:
   drawArrays (GLenum mode, GLint first, GLsizei count);
 
   virtual void
+  drawElements (GLenum mode, GLsizei count, GLenum type, const void* indices);
+
+  virtual void
   enable (GLenum cap);
 
   virtual void

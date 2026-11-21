@@ -1,7 +1,7 @@
 /// \file Scene.cpp
 /// \brief Implementation of the Scene class.
 /// \author Calvin Becker
-/// \version A07
+/// \version A08
 
 #include <iterator>
 #include <utility>
@@ -67,11 +67,12 @@ Scene::clear ()
 }
 
 void
-Scene::draw (ShaderProgram* shaderProgram, const Transform& viewMatrix, const Matrix4& projectionMatrix)
+Scene::draw (const Transform& viewMatrix, const Matrix4& projectionMatrix)
 {
   for (const auto& pair : m_meshes)
   {
-    pair.second->draw (shaderProgram, viewMatrix, projectionMatrix);
+    // Each Mesh knows which ShaderProgram it should be drawn with.
+    pair.second->draw (viewMatrix, projectionMatrix);
   }
 }
 

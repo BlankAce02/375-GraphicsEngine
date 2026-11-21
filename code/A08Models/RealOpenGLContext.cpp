@@ -112,6 +112,12 @@ RealOpenGLContext::drawArrays (GLenum mode, GLint first, GLsizei count)
 }
 
 void
+RealOpenGLContext::drawElements (GLenum mode, GLsizei count, GLenum type, const void* indices)
+{
+  glDrawElements (mode, count, type, indices);
+}
+
+void
 RealOpenGLContext::enable (GLenum cap)
 {
   glEnable (cap);

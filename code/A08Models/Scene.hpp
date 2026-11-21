@@ -1,7 +1,7 @@
 /// \file Scene.hpp
 /// \brief Declaration of Scene class and any associated global functions.
 /// \author Chad Hogg & Calvin Becker
-/// \version A07
+/// \version A08
 
 #ifndef SCENE_HPP
 #define SCENE_HPP
@@ -66,15 +66,14 @@ public:
   void
   clear ();
 
-  /// \brief Draws all of the elements in this Scene.
-  /// \param[in] shaderProgram The ShaderProgram that should be used for
-  ///   drawing.
+  /// \brief Draws all of the elements in this Scene, each with its own
+  ///   ShaderProgram.
   /// \param[in] viewMatrix The view matrix that should be used when drawing
   ///   the Scene.
   /// \param[in] projectionMatrix The projection matrix that should be used
   ///   when drawing the Scene.
   void
-  draw (ShaderProgram* shaderProgram, const Transform& viewMatrix, const Matrix4& projectionMatrix);
+  draw (const Transform& viewMatrix, const Matrix4& projectionMatrix);
 
   /// \brief Tests whether or not this Scene contains a Mesh associated with a
   ///   name.

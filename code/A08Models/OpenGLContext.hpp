@@ -92,6 +92,10 @@ public:
   virtual void
   drawArrays (GLenum mode, GLint first, GLsizei count) = 0;
 
+  /// See documentation of glDrawElements.
+  virtual void
+  drawElements (GLenum mode, GLsizei count, GLenum type, const void* indices) = 0;
+
   /// See documentation of glEnable.
   virtual void
   enable (GLenum cap) = 0;

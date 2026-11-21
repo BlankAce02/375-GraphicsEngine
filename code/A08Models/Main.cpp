@@ -1,7 +1,7 @@
 /// \file Main.cpp
 /// \brief Declaration of main function, helper functions, and helper classes.
 /// \author Gary M. Zopetti, Chad Hogg, Calvin Becker
-/// \version A07
+/// \version A08
 ///
 /// This is a fairly simple program that uses OpenGL 3.3 to draw a scene.  It
 ///   allows the camera to be moved with the keyboard and turned with the
@@ -56,11 +56,18 @@ OpenGLContext* g_context;
 ///   releaseGlResources.
 Scene* g_scene;
 
-/// \brief The ShaderProgram that transforms and lights the primitives.
+/// \brief The ShaderProgram for meshes that provide their own colors.
 ///
 /// This should be allocated in ::initShaders and deallocated in
 ///   ::releaseGlResources.
-ShaderProgram* g_shaderProgram;
+ShaderProgram* g_shaderProgramColors;
+
+/// \brief The ShaderProgram for meshes that provide normal vectors, which
+///   computes colors from them.
+///
+/// This should be allocated in ::initShaders and deallocated in
+///   ::releaseGlResources.
+ShaderProgram* g_shaderProgramNormals;
 
 /// \brief The Camera that views the Scene.
 ///
@@ -369,7 +376,8 @@ void
 initScene ()
 {
   // Every detail of the scene is now in MyScene
-  g_scene = new MyScene (g_context);
+  g_scene = new MyScene (g_context, g_shaderProgramColors,
+			 g_shaderProgramNormals);
 }
 
 /******************************************************************/
@@ -379,10 +387,14 @@ initShaders ()
 {
   // Create shader programs, which consist of linked shaders.
   // No need to use the program until we draw or set uniform variables.
-  g_shaderProgram = new ShaderProgram (g_context);
-  g_shaderProgram->createVertexShader ("Vec3.vert");
-  g_shaderProgram->createFragmentShader ("Vec3.frag");
-  g_shaderProgram->link ();
+  g_shaderProgramColors = new ShaderProgram (g_context);
+  g_shaderProgramColors->createVertexShader ("Vec3.vert");
+  g_shaderProgramColors->createFragmentShader ("Vec3.frag");
+  g_shaderProgramColors->link ();
+  g_shaderProgramNormals = new ShaderProgram (g_context);
+  g_shaderProgramNormals->createVertexShader ("Vec3Norm.vert");
+  g_shaderProgramNormals->createFragmentShader ("Vec3.frag");
+  g_shaderProgramNormals->link ();
 }
 
 /******************************************************************/
@@ -429,7 +441,7 @@ drawScene (GLFWwindow* window)
   g_context->clear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // The Scene knows about every object in the world, so it does the iterating
-  g_scene->draw (g_shaderProgram, g_camera->getViewMatrix (), g_camera->getProjectionMatrix ());
+  g_scene->draw (g_camera->getViewMatrix (), g_camera->getProjectionMatrix ());
 
   // Swap the front and back buffers.
   // We draw to the back buffer, which is then swapped with the front
@@ -636,7 +648,8 @@ releaseGlResources ()
   delete g_scene;
 
   delete g_camera;
-  delete g_shaderProgram;
+  delete g_shaderProgramColors;
+  delete g_shaderProgramNormals;
   delete g_context;
 }
 

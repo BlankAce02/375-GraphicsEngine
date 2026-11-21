@@ -32,13 +32,13 @@ LDPATHS :=
 UNAME := $(shell uname)
 # Libraries used, prefaced with "-l".
 ifeq ($(UNAME),Darwin)
-LDLIBS := -framework OpenGL -lGLEW -lglfw
+LDLIBS := -framework OpenGL -lGLEW -lglfw -lassimp
 else
-LDLIBS := -lGLEW -lglfw -lGL
+LDLIBS := -lGLEW -lglfw -lGL -lassimp
 endif
 
 # All source files, separated by spaces. Don't include header files. 
-SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp Vector3.cpp KeyBuffer.cpp Matrix3.cpp Transform.cpp MouseBuffer.cpp Vector4.cpp Matrix4.cpp
+SRCS := Main.cpp ShaderProgram.cpp OpenGLContext.cpp RealOpenGLContext.cpp Primitives.cpp Mesh.cpp Scene.cpp MyScene.cpp Camera.cpp Vector3.cpp KeyBuffer.cpp Matrix3.cpp Transform.cpp MouseBuffer.cpp Vector4.cpp Matrix4.cpp Geometry.cpp ColorsMesh.cpp NormalsMesh.cpp
 
 # Extension for source files. Do NOT modify.
 SOURCESUFFIX := cpp
@@ -56,7 +56,7 @@ MAKEDEPEND := $(CXX) $(CPPFLAGS) $(CXXFLAGS) -MM -MP
 COURSE := 375-f26
 
 # The name of the current assignment.
-ASSIGNMENT := a07projection
+ASSIGNMENT := a08models
 
 #############################################################
 # Rules

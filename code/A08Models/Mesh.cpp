@@ -1,18 +1,23 @@
 /// \file Mesh.cpp
 /// \brief Implementation of the Mesh class.
 /// \author Calvin Becker
-/// \version A07
+/// \version A08
 
 #include "Mesh.hpp"
 #include <GL/glew.h> // Needed for GL_ARRAY_BUFFER, GL_STATIC_DRAW, etc.
 
-Mesh::Mesh (OpenGLContext* context)
-  : m_context (context), m_vao (0), m_vbo (0), m_vertexCount (0), m_isPrepared (false),
-    m_world ()
+/// The number of floats used for a vertex's position (X, Y, Z).
+const unsigned int FLOATS_PER_POSITION = 3;
+
+Mesh::Mesh (OpenGLContext* context, ShaderProgram* shader)
+  : m_context (context), m_shaderProgram (shader), m_vao (0), m_vbo (0),
+    m_ibo (0), m_geometry (), m_indices (), m_indexCount (0),
+    m_isPrepared (false), m_world ()
 {
-  // Generate the VAO and VBO through the proxy context
+  // Generate the VAO, VBO, and IBO through the proxy context
   m_context->genVertexArrays (1, &m_vao);
   m_context->genBuffers (1, &m_vbo);
+  m_context->genBuffers (1, &m_ibo);
 }
 
 Mesh::~Mesh ()
@@ -20,6 +25,7 @@ Mesh::~Mesh ()
   // Clean up GPU memory when the Mesh is destroyed
   m_context->deleteVertexArrays (1, &m_vao);
   m_context->deleteBuffers (1, &m_vbo);
+  m_context->deleteBuffers (1, &m_ibo);
 }
 
 void
@@ -31,8 +37,49 @@ Mesh::addGeometry (const std::vector<float>& geometry)
     return;
   }
 
-  // Append the new geometry to our internal store
+  // Only complete vertices are required now (not complete triangles), since
+  //   the indices decide which vertices form each triangle.  Reject anything
+  //   that would leave a partial vertex.
+  if (geometry.size () % getFloatsPerVertex () != 0)
+  {
+    return;
+  }
+
+  // Append the new vertices to our internal store.
   m_geometry.insert (m_geometry.end (), geometry.begin (), geometry.end ());
+}
+
+void
+Mesh::addIndices (const std::vector<unsigned int>& indices)
+{
+  // Precondition: This Mesh has not yet been prepared.
+  if (m_isPrepared)
+  {
+    return;
+  }
+
+  // Append the new indices to our internal store
+  m_indices.insert (m_indices.end (), indices.begin (), indices.end ());
+}
+
+unsigned int
+Mesh::getFloatsPerVertex () const
+{
+  // A plain Mesh only knows about positions.
+  return FLOATS_PER_POSITION;
+}
+
+void
+Mesh::enableAttributes ()
+{
+  // Set up the position attribute (X, Y, Z), which starts each vertex.
+  //   Subclasses add their other attributes after it.
+  const GLint POSITION_ATTRIB_INDEX = 0;
+  m_context->enableVertexAttribArray (POSITION_ATTRIB_INDEX);
+  m_context->vertexAttribPointer (POSITION_ATTRIB_INDEX, FLOATS_PER_POSITION,
+                                  GL_FLOAT, GL_FALSE,
+                                  getFloatsPerVertex () * sizeof(float),
+                                  reinterpret_cast<void*> (0));
 }
 
 void
@@ -48,31 +95,28 @@ Mesh::prepareVao ()
   m_context->bindVertexArray (m_vao);
   m_context->bindBuffer (GL_ARRAY_BUFFER, m_vbo);
 
-  // Send the geometry data to the VBO on the GPU
+  // Send the vertex data to the VBO on the GPU
   m_context->bufferData (GL_ARRAY_BUFFER, 
                          m_geometry.size () * sizeof(float), 
                          m_geometry.data (), 
                          GL_STATIC_DRAW);
 
-  // Set up the interleaved position attributes (X, Y, Z)
-  const GLint POSITION_ATTRIB_INDEX = 0;
-  m_context->enableVertexAttribArray (POSITION_ATTRIB_INDEX);
-  m_context->vertexAttribPointer (POSITION_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 
-                                  6 * sizeof(float), 
-                                  reinterpret_cast<void*> (0));
+  // Bind the IBO (this binding is remembered by the VAO) and send the indices
+  m_context->bindBuffer (GL_ELEMENT_ARRAY_BUFFER, m_ibo);
+  m_context->bufferData (GL_ELEMENT_ARRAY_BUFFER,
+                         m_indices.size () * sizeof(unsigned int),
+                         m_indices.data (),
+                         GL_STATIC_DRAW);
 
-  // Set up the interleaved color attributes (R, G, B)
-  const GLint COLOR_ATTRIB_INDEX = 1;
-  m_context->enableVertexAttribArray (COLOR_ATTRIB_INDEX);
-  m_context->vertexAttribPointer (COLOR_ATTRIB_INDEX, 3, GL_FLOAT, GL_FALSE, 
-                                  6 * sizeof(float), 
-                                  reinterpret_cast<void*> (3 * sizeof(float)));
+  // Let this kind of Mesh describe the layout of its vertices
+  enableAttributes ();
 
-  // Calculate the total number of vertices (total floats / 6 floats per vertex)
-  m_vertexCount = m_geometry.size () / 6;
+  // Every index is one corner of one triangle
+  m_indexCount = m_indices.size ();
 
   // Clear the CPU-side data since it is now safely on the GPU
   m_geometry.clear ();
+  m_indices.clear ();
   
   m_isPrepared = true;
 
@@ -81,7 +125,7 @@ Mesh::prepareVao ()
 }
 
 void
-Mesh::draw (ShaderProgram* shaderProgram, const Transform& viewMatrix, const Matrix4& projectionMatrix)
+Mesh::draw (const Transform& viewMatrix, const Matrix4& projectionMatrix)
 {
   // Precondition: This Mesh has been prepared.
   if (!m_isPrepared)
@@ -94,18 +138,19 @@ Mesh::draw (ShaderProgram* shaderProgram, const Transform& viewMatrix, const Mat
   //   a column vector, the rightmost matrix happens first: view * world.
   Transform modelView = viewMatrix * m_world;
 
-  // Enable the shader program and set the matrix uniforms
-  shaderProgram->enable ();
-  shaderProgram->setUniformMatrix ("uModelView", modelView.getTransform ());
-  shaderProgram->setUniformMatrix ("uProjection", projectionMatrix);
+  // Enable this Mesh's own shader program and set the matrix uniforms
+  m_shaderProgram->enable ();
+  m_shaderProgram->setUniformMatrix ("uModelView", modelView.getTransform ());
+  m_shaderProgram->setUniformMatrix ("uProjection", projectionMatrix);
 
-  // Bind this mesh's VAO and draw its triangles
+  // Bind this mesh's VAO (which remembers its IBO) and draw its triangles
   m_context->bindVertexArray (m_vao);
-  m_context->drawArrays (GL_TRIANGLES, 0, m_vertexCount);
+  m_context->drawElements (GL_TRIANGLES, m_indexCount, GL_UNSIGNED_INT,
+                           reinterpret_cast<void*> (0));
   
   // Clean up state
   m_context->bindVertexArray (0);
-  shaderProgram->disable ();
+  m_shaderProgram->disable ();
 }
 
 Transform

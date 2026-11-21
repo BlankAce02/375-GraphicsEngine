@@ -1,7 +1,7 @@
 /// \file Mesh.hpp
 /// \brief Declaration of Mesh class and any associated global functions.
 /// \author Chad Hogg & Calvin Becker
-/// \version A07
+/// \version A08
 
 #ifndef MESH_HPP
 #define MESH_HPP
@@ -24,12 +24,15 @@ public:
   /// \brief Constructs an empty Mesh with no triangles.
   /// \param context A pointer to an object through which the Mesh will be able
   ///   to make OpenGL calls.
-  /// \post A unique VAO and VBO have been generated for this Mesh and stored
-  ///   for later use.
-  Mesh (OpenGLContext* context);
+  /// \param shader A pointer to the shader program that should be used to
+  ///   draw this Mesh.
+  /// \post A unique VAO, VBO, and IBO have been generated for this Mesh and
+  ///   stored for later use.
+  Mesh (OpenGLContext* context, ShaderProgram* shader);
 
   /// \brief Destructs this Mesh.
-  /// \post The VAO and VBO associated with this Mesh have been deleted.
+  /// \post The VAO, VBO, and IBO associated with this Mesh have been deleted.
+  virtual
   ~Mesh ();
 
   /// \brief Copy constructor removed because you shouldn't be copying Meshes.
@@ -40,38 +43,53 @@ public:
   Mesh&
   operator= (const Mesh&) = delete;
 
-  /// \brief Adds the geometry of [additional] triangles to this Mesh.
-  /// \param[in] geometry A collection of vertex data for 1 or more triangles.
-  ///   Each vertex must contain interleaved 3-D position and 3-D color data
-  ///   (X, Y, Z, R, G, B) and the vector must contain complete triangles (3
-  ///   vertices each).
+  /// \brief Adds [additional] vertices to this Mesh.
+  /// \param[in] geometry A collection of vertex data for 1 or more vertices.
+  ///   Each vertex must contain getFloatsPerVertex () interleaved floats, and
+  ///   the vector must contain only complete vertices.  Which vertices form
+  ///   each triangle is determined by the indices (see addIndices).
   /// \pre This Mesh has not yet been prepared.
+  /// \pre geometry contains a whole number of vertices.  If not, nothing is
+  ///   added.
   /// \post The geometry has been appended to this Mesh's internal geometry
   ///   store for future use.
   void
   addGeometry (const std::vector<float>& geometry);
 
-  /// \brief Copies this Mesh's geometry into this Mesh's VBO and sets up its
-  ///   VAO.
+  /// \brief Adds additional triangles to this Mesh.
+  /// \param[in] indices A collection of indices into the vertex buffer for 1
+  ///   or more triangles.  There must be 3 indices per triangle.
   /// \pre This Mesh has not yet been prepared.
-  /// \post The first two vertex attributes have been enabled, with
-  ///   interleaved 3-part positions and 3-part colors.
-  /// \post This Mesh's geometry has been copied to its VBO.
+  /// \post The indices have been appended to this Mesh's internal index store
+  ///   for future use.
+  void
+  addIndices (const std::vector<unsigned int>& indices);
+
+  /// \brief Gets the number of floats used to represent each vertex.
+  /// \return The number of floats used for each vertex.
+  virtual unsigned int
+  getFloatsPerVertex () const;
+
+  /// \brief Copies this Mesh's geometry into this Mesh's VBO, its indices
+  ///   into its IBO, and sets up its VAO.
+  /// \pre This Mesh has not yet been prepared.
+  /// \post The vertex attributes have been enabled by enableAttributes.
+  /// \post This Mesh's geometry has been copied to its VBO and its indices
+  ///   have been copied to its IBO.
   void
   prepareVao ();
 
-  /// \brief Draws this Mesh in OpenGL.
-  /// \param[in] shaderProgram The ShaderProgram that should be used.
+  /// \brief Draws this Mesh in OpenGL, using its own ShaderProgram.
   /// \param[in] viewMatrix The view matrix, which is combined with this
   ///   Mesh's world matrix to form the model-view matrix.
   /// \param[in] projectionMatrix The projection matrix that should be used.
   /// \pre This Mesh has been prepared.
   /// \post While the ShaderProgram was enabled, viewMatrix * world has been
   ///   set as the "uModelView" uniform matrix, the projectionMatrix has been
-  ///   set as the "uProjection" uniform matrix, and the geometry has been
-  ///   drawn.
+  ///   set as the "uProjection" uniform matrix, and the indexed geometry has
+  ///   been drawn.
   void
-  draw (ShaderProgram* shaderProgram, const Transform& viewMatrix, const Matrix4& projectionMatrix);
+  draw (const Transform& viewMatrix, const Matrix4& projectionMatrix);
 
   /// \brief Gets the mesh's world matrix.
   /// \return The world matrix.
@@ -158,23 +176,41 @@ public:
   void
   scaleLocal (float scaleX, float scaleY, float scaleZ);
   
-private:
+protected:
+
+  /// \brief Enables VAO attributes.
+  /// \pre This Mesh's VAO has been bound.
+  /// \post Any attributes (positions, colors, normals, texture coordinates)
+  ///   have been enabled and configured.
+  /// This should only be called from the middle of prepareVao().
+  virtual void
+  enableAttributes();
 
   /// A pointer to the object through which this Mesh will make OpenGL calls.
   OpenGLContext* m_context;
 
-  // TODO: Add the other data members you think you will need here.
+private:
+
+  /// The ShaderProgram used to draw this Mesh.
+  ShaderProgram* m_shaderProgram;
+
   /// The OpenGL ID for the Vertex Array Object.
   unsigned int m_vao;
   
   /// The OpenGL ID for the Vertex Buffer Object.
   unsigned int m_vbo;
   
+  /// The OpenGL ID for the Index Buffer Object.
+  unsigned int m_ibo;
+
   /// Temporarily stores geometry data before it is sent to the GPU.
   std::vector<float> m_geometry;
-  
-  /// The number of vertices to draw.
-  unsigned int m_vertexCount;
+
+  /// Temporarily stores index data before it is sent to the GPU.
+  std::vector<unsigned int> m_indices;
+
+  /// The number of indices to draw.
+  unsigned int m_indexCount;
   
   /// Keeps track of whether prepareVao() has been called yet.
   bool m_isPrepared;
