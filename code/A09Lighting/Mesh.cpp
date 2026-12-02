@@ -1,7 +1,7 @@
 /// \file Mesh.cpp
 /// \brief Implementation of the Mesh class.
 /// \author Calvin Becker
-/// \version A08
+/// \version A09
 
 #include "Mesh.hpp"
 #include <GL/glew.h> // Needed for GL_ARRAY_BUFFER, GL_STATIC_DRAW, etc.
@@ -83,6 +83,12 @@ Mesh::enableAttributes ()
 }
 
 void
+Mesh::setUniforms (ShaderProgram* /* shader */)
+{
+  // A plain Mesh has no uniforms of its own.
+}
+
+void
 Mesh::prepareVao ()
 {
   // Precondition: This Mesh has not yet been prepared.
@@ -142,6 +148,8 @@ Mesh::draw (const Transform& viewMatrix, const Matrix4& projectionMatrix)
   m_shaderProgram->enable ();
   m_shaderProgram->setUniformMatrix ("uModelView", modelView.getTransform ());
   m_shaderProgram->setUniformMatrix ("uProjection", projectionMatrix);
+  // Let this kind of Mesh set any uniforms of its own (e.g., a Material)
+  setUniforms (m_shaderProgram);
 
   // Bind this mesh's VAO (which remembers its IBO) and draw its triangles
   m_context->bindVertexArray (m_vao);

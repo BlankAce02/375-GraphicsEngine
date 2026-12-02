@@ -2,7 +2,7 @@
 /// \brief Definitions of ShaderProgram class member and associated global
 ///   functions.
 /// \author Gary M. Zoppetti, Ph.D., Chad Hogg & Calvin Becker
-/// \version A07
+/// \version A09
 
 #include <iostream>
 #include <fstream>
@@ -46,6 +46,28 @@ ShaderProgram::setUniformMatrix (const std::string& uniform, const Matrix4& valu
   // Matrix4 stores its columns one after another, which is the column-major
   //   order OpenGL expects, so no transpose is needed.
   m_context->uniformMatrix4fv (location, 1, GL_FALSE, value.data ());
+}
+
+void
+ShaderProgram::setUniformVector3 (const std::string& uniform,
+				  const Vector3& value)
+{
+  GLint location = getUniformLocation (uniform);
+  m_context->uniform3f (location, value.m_x, value.m_y, value.m_z);
+}
+
+void
+ShaderProgram::setUniformFloat (const std::string& uniform, float value)
+{
+  GLint location = getUniformLocation (uniform);
+  m_context->uniform1f (location, value);
+}
+
+void
+ShaderProgram::setUniformInt (const std::string& uniform, int value)
+{
+  GLint location = getUniformLocation (uniform);
+  m_context->uniform1i (location, value);
 }
 
 void

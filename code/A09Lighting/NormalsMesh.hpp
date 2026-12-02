@@ -1,13 +1,14 @@
 /// \file NormalsMesh.hpp
 /// \brief Declaration of NormalsMesh class and any associated global functions.
 /// \author Chad Hogg & Calvin Becker
-/// \version A08
+/// \version A09
 
 #ifndef NORMALS_MESH_HPP
 #define NORMALS_MESH_HPP
 
 #include <string>
 
+#include "Material.hpp"
 #include "Mesh.hpp"
 
 /// \brief A Mesh in which the only attributes are position and normal.
@@ -57,6 +58,12 @@ public:
   virtual unsigned int
   getFloatsPerVertex () const;
 
+  /// \brief Changes the Material this NormalsMesh is drawn with.
+  /// \param[in] material The new Material.
+  /// \post This NormalsMesh's Material is a copy of material.
+  void
+  setMaterial (const Material& material);
+
 protected:
 
   /// \brief Enables VAO attributes.
@@ -66,6 +73,20 @@ protected:
   /// This should only be called from the middle of prepareVao().
   virtual void
   enableAttributes();
+
+  /// \brief Sets the uniforms that describe this NormalsMesh's Material.
+  /// \param[in] shader The ShaderProgram that this Mesh is drawn with.
+  /// \pre shader is enabled.
+  /// \post The Material's uniforms have been set.
+  /// This should only be called from the middle of draw().
+  virtual void
+  setUniforms (ShaderProgram* shader);
+
+private:
+
+  /// \brief How this NormalsMesh reflects (and emits) light.
+  ///   Until setMaterial is called, this is a default Material.
+  Material m_material;
 
 };
 

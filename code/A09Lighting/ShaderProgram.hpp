@@ -2,7 +2,7 @@
 /// \brief Declaration of ShaderProgram class and any associated global
 ///   functions.
 /// \author Gary M. Zoppeti, Ph.D., Chad Hogg, Calvin Becker
-/// \version A07
+/// \version A09
 
 #ifndef SHADER_PROGRAM_HPP
 #define SHADER_PROGRAM_HPP
@@ -12,6 +12,7 @@
 #include "Matrix4.hpp"
 
 #include "OpenGLContext.hpp"
+#include "Vector3.hpp"
 
 /// \brief A class that simplifies creation of and access to shaders.
 class ShaderProgram
@@ -59,6 +60,33 @@ public:
   /// \pre An attached shader has declared the uniform variable.
   void
   setUniformMatrix (const std::string& uniform, const Matrix4& value);
+
+  /// \brief Sets the value of a uniform 3-D vector of floats.
+  /// \param[in] uniform The name of the uniform.
+  /// \param[in] value The vector to use.
+  /// \pre This ShaderProgram is enabled.
+  /// \post If an attached shader has declared the uniform variable, it now
+  ///   holds value.  (If none has, nothing happens.)
+  void
+  setUniformVector3 (const std::string& uniform, const Vector3& value);
+
+  /// \brief Sets the value of a uniform float.
+  /// \param[in] uniform The name of the uniform.
+  /// \param[in] value The number to use.
+  /// \pre This ShaderProgram is enabled.
+  /// \post If an attached shader has declared the uniform variable, it now
+  ///   holds value.  (If none has, nothing happens.)
+  void
+  setUniformFloat (const std::string& uniform, float value);
+
+  /// \brief Sets the value of a uniform int.
+  /// \param[in] uniform The name of the uniform.
+  /// \param[in] value The number to use.
+  /// \pre This ShaderProgram is enabled.
+  /// \post If an attached shader has declared the uniform variable, it now
+  ///   holds value.  (If none has, nothing happens.)
+  void
+  setUniformInt (const std::string& uniform, int value);
 
   /// \brief Creates and attaches a vertex shader.
   /// \param[in] vertexShaderFilename The name of a file that contains the

@@ -1,11 +1,12 @@
 /// \file MyScene.cpp
 /// \brief Implementation of the MyScene class.
 /// \author Calvin Becker
-/// \version A08
+/// \version A09
 ///
 /// The scene is a 3d four pointed star with some cubes orbiting it, a row of
 ///   four cubes showing off the different coloring/lighting approaches, and an
-///   imported bear model.
+///   imported bear model, lit by a directional light, a point light, and a
+///   spot light.
 
 #include <memory>
 
@@ -14,6 +15,8 @@
 
 #include "ColorsMesh.hpp"
 #include "Geometry.hpp"
+#include "LightSource.hpp"
+#include "Material.hpp"
 #include "Mesh.hpp"
 #include "MyScene.hpp"
 #include "NormalsMesh.hpp"
@@ -23,6 +26,31 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
                   ShaderProgram* normalsShader)
   : Scene ()
 {
+    // 0. Lighting.  Every lit Mesh is drawn with the normals shader, so that
+    //    is where the Scene sends its light information.
+    setLightingShader (normalsShader);
+    setAmbientIntensity (Vector3 (0.2f, 0.2f, 0.2f));
+
+    // A dim white "sun" shining down, away from the camera, and a bit left.
+    addLight (std::make_unique<DirectionalLightSource> (
+        Vector3 (0.4f, 0.4f, 0.4f),     // intensity
+        Vector3 (-0.3f, -1.0f, -0.6f)));  // direction the light travels
+
+    // A warm bulb above and in front of the row of cubes.
+    addLight (std::make_unique<PointLightSource> (
+        Vector3 (0.7f, 0.6f, 0.5f),     // intensity
+        Vector3 (0.0f, 8.0f, 5.0f),     // position
+        Vector3 (1.0f, 0.02f, 0.005f)));  // k_c, k_l, k_q
+
+    // A white spot light in front of the bear, aimed at its chest.
+    addLight (std::make_unique<SpotLightSource> (
+        Vector3 (0.6f, 0.6f, 0.6f),     // intensity
+        Vector3 (5.5f, -0.5f, 6.0f),    // position
+        Vector3 (1.0f, 0.01f, 0.002f),  // k_c, k_l, k_q
+        Vector3 (0.0f, 0.0f, -1.0f),    // direction the cone points
+        25.0f,                          // cutoff angle, in degrees
+        30.0f));                        // falloff
+
     // 1.  Cool spikey cube star thing: a 4 triangle square front and rear with a
     //     pyramid pointing in the +Y, +X, -Y, and -X directions.
     std::unique_ptr<Mesh> star = std::make_unique<ColorsMesh> (context, colorsShader);
@@ -276,7 +304,15 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
 
     std::vector<Vector3> cubeFaceNormals = computeFaceNormals (cubeFaces);
 
-    std::unique_ptr<Mesh> faceNormalsCube = std::make_unique<NormalsMesh> (context, normalsShader);
+    // The two normals cubes are NormalsMeshes so they can have Materials.
+    std::unique_ptr<NormalsMesh> faceNormalsCube = std::make_unique<NormalsMesh> (context, normalsShader);
+    // Mostly reflects blue light, with a fairly sharp white highlight.
+    faceNormalsCube->setMaterial (Material (
+        Vector3 (0.05f, 0.05f, 0.25f),  // ambient
+        Vector3 (0.1f, 0.2f, 0.9f),     // diffuse
+        Vector3 (0.7f, 0.7f, 0.7f),     // specular
+        32.0f,                          // specular power
+        Vector3 (0.0f, 0.0f, 0.0f)));   // emissive
     addIndexedGeometry (*faceNormalsCube,
                         dataWithFaceNormals (cubeFaces, cubeFaceNormals),
                         faceNormalsCube->getFloatsPerVertex ());
@@ -285,7 +321,14 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
     faceNormalsCube->moveWorld (CUBE_ROW_HEIGHT, Vector3 (0.0f, 1.0f, 0.0f));
     add ("cube3FaceNormals", std::move (faceNormalsCube));
 
-    std::unique_ptr<Mesh> vertexNormalsCube = std::make_unique<NormalsMesh> (context, normalsShader);
+    std::unique_ptr<NormalsMesh> vertexNormalsCube = std::make_unique<NormalsMesh> (context, normalsShader);
+    // Mostly reflects green light ("emerald": shininess 0.6 * 128 = 76.8).
+    vertexNormalsCube->setMaterial (Material (
+        Vector3 (0.0215f, 0.1745f, 0.0215f),   // ambient
+        Vector3 (0.07568f, 0.61424f, 0.07568f), // diffuse
+        Vector3 (0.633f, 0.727811f, 0.633f),    // specular
+        76.8f,                                  // specular power
+        Vector3 (0.0f, 0.0f, 0.0f)));           // emissive
     addIndexedGeometry (*vertexNormalsCube,
                         dataWithVertexNormals (cubeFaces, computeVertexNormals (cubeFaces, cubeFaceNormals)),
                         vertexNormalsCube->getFloatsPerVertex ());

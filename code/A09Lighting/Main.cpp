@@ -1,7 +1,7 @@
 /// \file Main.cpp
 /// \brief Declaration of main function, helper functions, and helper classes.
 /// \author Gary M. Zopetti, Chad Hogg, Calvin Becker
-/// \version A08
+/// \version A09
 ///
 /// This is a fairly simple program that uses OpenGL 3.3 to draw a scene.  It
 ///   allows the camera to be moved with the keyboard and turned with the
@@ -392,8 +392,12 @@ initShaders ()
   g_shaderProgramColors->createFragmentShader ("Vec3.frag");
   g_shaderProgramColors->link ();
   g_shaderProgramNormals = new ShaderProgram (g_context);
-  g_shaderProgramNormals->createVertexShader ("Vec3Norm.vert");
-  g_shaderProgramNormals->createFragmentShader ("Vec3.frag");
+  // Phong shading: lighting is calculated for every fragment.  To compare
+  //   with Gouraud shading (lighting only at the vertices), use these instead:
+  //     g_shaderProgramNormals->createVertexShader ("Gouraud.vert");
+  //     g_shaderProgramNormals->createFragmentShader ("Vec3.frag");
+  g_shaderProgramNormals->createVertexShader ("Phong.vert");
+  g_shaderProgramNormals->createFragmentShader ("Phong.frag");
   g_shaderProgramNormals->link ();
 }
 

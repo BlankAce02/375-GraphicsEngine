@@ -1,7 +1,7 @@
 /// \file Scene.cpp
 /// \brief Implementation of the Scene class.
 /// \author Calvin Becker
-/// \version A08
+/// \version A09
 
 #include <iterator>
 #include <utility>
@@ -9,7 +9,8 @@
 #include "Scene.hpp"
 
 Scene::Scene ()
-  : m_meshes (), m_activeMesh (m_meshes.end ())
+  : m_meshes (), m_activeMesh (m_meshes.end ()), m_lights (),
+    m_ambientIntensity (0.2f, 0.2f, 0.2f), m_lightingShader (nullptr)
 {
   // Nothing else to do -- the map starts out empty, so nothing is active.
 }
@@ -69,6 +70,22 @@ Scene::clear ()
 void
 Scene::draw (const Transform& viewMatrix, const Matrix4& projectionMatrix)
 {
+  // Send the lighting information first, so every lit Mesh sees it.  A
+  //   ShaderProgram remembers its uniforms after it is disabled.
+  if (m_lightingShader != nullptr)
+  {
+    m_lightingShader->enable ();
+    m_lightingShader->setUniformVector3 ("uAmbientIntensity",
+					 m_ambientIntensity);
+    m_lightingShader->setUniformInt ("uNumLights",
+				     static_cast<int> (m_lights.size ()));
+    for (unsigned int i = 0; i < m_lights.size (); ++i)
+    {
+      m_lights[i]->setUniforms (m_lightingShader, i, viewMatrix);
+    }
+    m_lightingShader->disable ();
+  }
+
   for (const auto& pair : m_meshes)
   {
     // Each Mesh knows which ShaderProgram it should be drawn with.
@@ -153,4 +170,45 @@ Scene::activatePreviousMesh ()
     return;
   }
   --m_activeMesh;
+}
+
+void
+Scene::addLight (std::unique_ptr<LightSource> light)
+{
+  // Precondition: there is room for another light.  The shaders cannot see
+  //   more than MAX_LIGHTS, so ignore any extras.
+  if (m_lights.size () >= MAX_LIGHTS)
+  {
+    return;
+  }
+  m_lights.push_back (std::move (light));
+}
+
+unsigned int
+Scene::getNumLights () const
+{
+  return m_lights.size ();
+}
+
+LightSource*
+Scene::getLight (unsigned int index)
+{
+  // Precondition: index < getNumLights ().
+  if (index >= m_lights.size ())
+  {
+    return nullptr;
+  }
+  return m_lights[index].get ();
+}
+
+void
+Scene::setAmbientIntensity (const Vector3& intensity)
+{
+  m_ambientIntensity = intensity;
+}
+
+void
+Scene::setLightingShader (ShaderProgram* shader)
+{
+  m_lightingShader = shader;
 }

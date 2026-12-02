@@ -1,7 +1,7 @@
 /// \file MyScene.hpp
 /// \brief Declaration of MyScene class and any associated global functions.
 /// \author Calvin Becker
-/// \version A08
+/// \version A09
 
 #ifndef MYSCENE_HPP
 #define MYSCENE_HPP

@@ -2,7 +2,7 @@
 /// \brief Definitions of NormalsMesh class member and associated global
 ///   functions.
 /// \author Chad Hogg & Calvin Becker
-/// \version A08
+/// \version A09
 
 #include <iostream>
 #include <vector>
@@ -17,7 +17,7 @@
 const unsigned int NORMALS_PER_VERTEX = 3;
 
 NormalsMesh::NormalsMesh (OpenGLContext* context, ShaderProgram* shader)
-  : Mesh (context, shader)
+  : Mesh (context, shader), m_material ()
 {
 }
 
@@ -95,4 +95,16 @@ NormalsMesh::enableAttributes ()
 				  GL_FLOAT, GL_FALSE,
 				  getFloatsPerVertex () * sizeof(float),
 				  reinterpret_cast<void*> (Mesh::getFloatsPerVertex () * sizeof(float)));
+}
+
+void
+NormalsMesh::setMaterial (const Material& material)
+{
+  m_material = material;
+}
+
+void
+NormalsMesh::setUniforms (ShaderProgram* shader)
+{
+  m_material.setUniforms (shader);
 }
