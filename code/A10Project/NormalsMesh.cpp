@@ -45,6 +45,10 @@ NormalsMesh::NormalsMesh (OpenGLContext* context, ShaderProgram* shader, std::st
     else
     {
       const aiMesh* mesh = scene->mMeshes[meshNum];
+      if (mesh->mMaterialIndex < scene->mNumMaterials)
+      {
+        m_material = Material (scene->mMaterials[mesh->mMaterialIndex]);
+      }
       std::vector<float> vertexData;
       std::vector<unsigned int> indexes;
       for (unsigned vertexNum = 0; vertexNum < mesh->mNumVertices; ++vertexNum)
@@ -107,4 +111,5 @@ void
 NormalsMesh::setUniforms (ShaderProgram* shader)
 {
   m_material.setUniforms (shader);
+  shader->setUniformInt ("uHasTexture", 0);
 }
