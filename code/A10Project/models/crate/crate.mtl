@@ -1,0 +1,25 @@
+# Materials for crate.obj.
+# Textures for the crates are from the A09Project cubestack example.
+
+# A pale wooden crate.  The texture multiplies Ka and Kd.
+newmtl light_wood
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.1 0.1 0.1
+Ns 10.0
+map_Kd crate-light.png
+
+# Shiny red plastic, with no texture.
+newmtl red_plastic
+Ka 0.8 0.1 0.1
+Kd 0.8 0.1 0.1
+Ks 0.8 0.8 0.8
+Ns 64.0
+
+# A dark wooden crate with a diagonal brace.  The texture multiplies Ka and Kd.
+newmtl dark_wood
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.1 0.1 0.1
+Ns 10.0
+map_Kd crate-dark.jpg
