@@ -434,7 +434,8 @@ useSymmetricPerspective ()
 void
 updateScene (double time)
 {
-  // No updates in this simple program.
+  // MyScene animates the avatar (see MyScene::update).
+  static_cast<MyScene*> (g_scene)->update (time);
 }
 
 /******************************************************************/

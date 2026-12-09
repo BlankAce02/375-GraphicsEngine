@@ -11,6 +11,8 @@
 #include <memory>
 
 
+#include <cmath>
+#include <numbers>
 #include <vector>
 
 #include "ColorsMesh.hpp"
@@ -66,11 +68,34 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
         context->texParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         context->texParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
       }
-      avatar->moveWorld (-3.0f, Vector3 (0.0f, 1.0f, 0.0f));   // feet at y = -3
-      avatar->yaw (180.0f);                                    // face the camera
-      avatar->scaleLocal (3.0f);                               // 6 units tall
+      // (Where each part goes is set every frame by the hierarchy in update.)
       add (BODY_PARTS[meshNum/2], std::move (avatar));
     }
+
+    // Build the hierarchy.  Pivots are the joints in model units (Blockbench
+    //   pixels / 16): neck at y = 24 px, shoulders at x = +-5, y = 22 px, and
+    //   hips at x = +-1.9, y = 12 px.  The right side is +x in this model.
+    m_body.mesh = getMesh ("body");
+    m_body.pivot = Vector3 (0.0f, 0.75f, 0.0f);
+
+    m_head.mesh = getMesh ("head");
+    m_head.pivot = Vector3 (0.0f, 1.5f, 0.0f);
+    m_head.axis = Vector3 (0.0f, 1.0f, 0.0f);       // the head turns side to side
+
+    m_rightArm.mesh = getMesh ("rightArm");
+    m_rightArm.pivot = Vector3 (0.3125f, 1.375f, 0.0f);
+    m_leftArm.mesh = getMesh ("leftArm");
+    m_leftArm.pivot = Vector3 (-0.3125f, 1.375f, 0.0f);
+
+    m_rightLeg.mesh = getMesh ("rightLeg");
+    m_rightLeg.pivot = Vector3 (0.11875f, 0.75f, 0.0f);
+    m_leftLeg.mesh = getMesh ("leftLeg");
+    m_leftLeg.pivot = Vector3 (-0.11875f, 0.75f, 0.0f);
+
+    m_body.children = {&m_head, &m_rightArm, &m_leftArm, &m_rightLeg, &m_leftLeg};
+
+    // Place everything once so the first frame is already correct.
+    update (0.0);
 
     // 2. A grass-green floor: one big square, level with the character's feet.
     std::unique_ptr<TexturedMesh> floor = std::make_unique<TexturedMesh> (
@@ -422,4 +447,69 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
     }*/
 
     
+}
+
+void
+MyScene::update (double deltaTime)
+{
+  m_time += deltaTime;
+  float t = static_cast<float> (m_time);
+
+  // Walk cycle: arms and legs swing back and forth, each arm opposite the
+  //   leg on its own side, like a real walk.
+  const float STEP_SPEED = 5.0f;     // radians of the swing per second
+  const float SWING_DEGREES = 30.0f; // how far each limb swings
+  float swing = SWING_DEGREES * std::sin (t * STEP_SPEED);
+  m_rightArm.angleDegrees = swing;
+  m_leftArm.angleDegrees = -swing;
+  m_rightLeg.angleDegrees = -swing;
+  m_leftLeg.angleDegrees = swing;
+
+  // The head slowly looks left and right.
+  m_head.angleDegrees = 25.0f * std::sin (t * 0.8f);
+
+  // The whole avatar walks counterclockwise (seen from above) around a circle
+  //   on the floor, turned to face the way it is walking.
+  const float RADIUS = 5.0f;
+  const float CIRCLE_SPEED = 0.4f;   // radians around the circle per second
+  const float SCALE = 3.0f;          // the model is 2 units tall; make it 6
+  const float FLOOR_Y = -3.0f;
+  float theta = t * CIRCLE_SPEED;
+  // The model faces -z.  Turning it by (180 - theta) degrees about y points
+  //   it along the circle's direction of travel, (-sin theta, 0, cos theta).
+  float facingDegrees = 180.0f - theta * 180.0f / std::numbers::pi_v<float>;
+
+  Transform placement;
+  placement.setPosition (RADIUS * std::cos (theta), FLOOR_Y,
+                         RADIUS * std::sin (theta));
+  placement.rotateLocal (facingDegrees, Vector3 (0.0f, 1.0f, 0.0f));
+  placement.scaleLocal (SCALE);
+
+  // Place the root; it places all of its children.
+  updateJoint (m_body, placement);
+}
+
+void
+MyScene::updateJoint (Joint& joint, const Transform& parentWorld)
+{
+  // local = T(pivot) * R(angle, axis) * T(-pivot): move the joint to the
+  //   origin, rotate, and move it back, so the part swings about the joint.
+  Transform local;
+  local.setPosition (joint.pivot);
+  local.rotateLocal (joint.angleDegrees, joint.axis);
+  Transform fromPivot;
+  fromPivot.setPosition (-joint.pivot);
+  local.combine (fromPivot);
+
+  // A part's world transform is its parent's world transform times its own
+  //   local one.  This one line is what makes it a hierarchy.
+  Transform world = parentWorld * local;
+  if (joint.mesh != nullptr)
+  {
+    joint.mesh->setWorld (world);
+  }
+  for (Joint* child : joint.children)
+  {
+    updateJoint (*child, world);
+  }
 }
