@@ -315,7 +315,7 @@ initWindow (GLFWwindow*& window)
   glfwSetFramebufferSizeCallback (window, resetViewport);
 
   // Specify background color
-  g_context->clearColor (0.0f, 0.0f, 0.0f, 1.0f);
+  g_context->clearColor (0.53f, 0.81f, 0.92f, 1.0f);
   // Enable depth testing so occluded surfaces aren't drawn
   g_context->enable (GL_DEPTH_TEST);
   // Enable the culling of back-facing triangles

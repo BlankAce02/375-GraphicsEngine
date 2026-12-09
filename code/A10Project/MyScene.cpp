@@ -27,20 +27,72 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
                   ShaderProgram* normalsShader)
   : Scene ()
 {
-    // 0. Lighting.  Every lit Mesh is drawn with the normals shader, so that
+    setLightingShader (normalsShader);
+    // Daytime: strong ambient so no side of the character is in full shadow.
+    setAmbientIntensity (Vector3 (0.45f, 0.45f, 0.45f));
+
+    // The sun: high, in front, and a little to the right.
+    addLight (std::make_unique<DirectionalLightSource> (
+        Vector3 (0.7f, 0.7f, 0.65f),      // intensity (slightly warm)
+        Vector3 (-0.4f, -1.0f, -0.5f)));  // direction the light travels
+
+    // Sky fill: a cooler, dimmer light from behind and the other side, so
+    //   the back and left of the character are lit too.
+    addLight (std::make_unique<DirectionalLightSource> (
+        Vector3 (0.35f, 0.38f, 0.45f),    // intensity (slightly blue)
+        Vector3 (0.5f, -0.3f, 0.8f)));    // direction the light travels
+
+
+    // 1. My Minecraft Avatar model: a character built from my own skin in
+    //    Blockbench and exported as an OBJ.  The file alternates each body
+    //    part with its outer overlay layer (part, layer, part, ...), so only
+    //    the six body parts (even mesh numbers) are loaded.  Each part is a
+    //    separate TexturedMesh so it can move on its own; together they form
+    //    a hierarchy, with the body as the root and the head, arms, and legs
+    //    as its children, each rotating about its own joint (neck, shoulder,
+    //    or hip).  The skin is pixel art, so its texture uses nearest-neighbor
+    //    filtering to stay sharp instead of blurring.
+    const std::string BODY_PARTS[] = {"head", "body", "rightArm", "leftArm", "rightLeg", "leftLeg"};
+    for (unsigned int meshNum = 0; meshNum < 12; meshNum+=2)
+    {
+      std::unique_ptr<Mesh> avatar = std::make_unique<TexturedMesh> (
+        context, normalsShader, "models/MineCraftSkin/model.obj", meshNum);
+      avatar->prepareVao ();
+      avatar->moveWorld (-3.0f, Vector3 (0.0f, 1.0f, 0.0f));   // feet at y = -3
+      avatar->yaw (180.0f);                                    // face the camera
+      avatar->scaleLocal (3.0f);                               // 6 units tall
+      add (BODY_PARTS[meshNum/2], std::move (avatar));
+    }
+
+    // 2. A grass-green floor: one big square, level with the character's feet.
+    std::unique_ptr<TexturedMesh> floor = std::make_unique<TexturedMesh> (
+      context, normalsShader, "models/quad/quad.obj", 0);
+    floor->prepareVao ();
+    floor->setMaterial (Material (
+      Vector3 (0.35f, 0.65f, 0.25f),   // ambient
+      Vector3 (0.35f, 0.65f, 0.25f),   // diffuse
+      Vector3 (0.05f, 0.05f, 0.05f),   // specular (grass isn't shiny)
+      10.0f,                           // specular power
+      Vector3 (0.0f, 0.0f, 0.0f)));    // emissive
+    floor->moveWorld (-3.0f, Vector3 (0.0f, 1.0f, 0.0f));  // the feet are at y = -3
+    floor->scaleLocal (40.0f);
+    add ("floor", std::move (floor));
+    
+
+    /*Old Scene// 0. Lighting.  Every lit Mesh is drawn with the normals shader, so that
     //    is where the Scene sends its light information.
     setLightingShader (normalsShader);
-    setAmbientIntensity (Vector3 (0.2f, 0.2f, 0.2f));
+    setAmbientIntensity (Vector3 (0.35f, 0.35f, 0.35f));
 
     // A dim white "sun" shining down, away from the camera, and a bit left.
     addLight (std::make_unique<DirectionalLightSource> (
-        Vector3 (0.4f, 0.4f, 0.4f),     // intensity
+        Vector3 (0.7f, 0.7f, 0.7f),     // intensity
         Vector3 (-0.3f, -1.0f, -0.6f)));  // direction the light travels
 
     // A warm bulb above and in front of the row of cubes.
     addLight (std::make_unique<PointLightSource> (
-        Vector3 (0.7f, 0.6f, 0.5f),     // intensity
-        Vector3 (0.0f, 8.0f, 5.0f),     // position
+        Vector3 (0.8f, 0.75f, 0.7f),     // intensity
+        Vector3 (0.0f, 4.0f, 8.0f),     // position
         Vector3 (1.0f, 0.02f, 0.005f)));  // k_c, k_l, k_q
 
     // A white spot light in front of the bear, aimed at its chest.
@@ -52,6 +104,7 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
         25.0f,                          // cutoff angle, in degrees
         30.0f));                        // falloff
 
+    
     // 1.  Cool spikey cube star thing: a 4 triangle square front and rear with a
     //     pyramid pointing in the +Y, +X, -Y, and -X directions.
     std::unique_ptr<Mesh> star = std::make_unique<ColorsMesh> (context, colorsShader);
@@ -358,5 +411,7 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
       crate->prepareVao ();
       crate->moveWorld (-4.0f, Vector3 (0.0f, 1.0f, 0.0f));
       add (CRATE_NAMES[meshNum], std::move (crate));
-    }
+    }*/
+
+    
 }
