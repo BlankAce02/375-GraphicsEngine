@@ -168,6 +168,12 @@ Mesh::getWorld () const
 }
 
 void
+Mesh::setWorld (const Transform& world)
+{
+  m_world = world;
+}
+
+void
 Mesh::moveRight (float distance)
 {
   m_world.moveRight (distance);

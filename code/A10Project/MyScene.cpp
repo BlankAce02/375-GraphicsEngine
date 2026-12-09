@@ -55,9 +55,17 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
     const std::string BODY_PARTS[] = {"head", "body", "rightArm", "leftArm", "rightLeg", "leftLeg"};
     for (unsigned int meshNum = 0; meshNum < 12; meshNum+=2)
     {
-      std::unique_ptr<Mesh> avatar = std::make_unique<TexturedMesh> (
+      std::unique_ptr<TexturedMesh> avatar = std::make_unique<TexturedMesh> (
         context, normalsShader, "models/MineCraftSkin/model.obj", meshNum);
       avatar->prepareVao ();
+      // Minecraft skins are pixel art: sample the nearest texel instead of
+      //   blending neighbors, so each skin pixel stays a crisp square.
+      if (avatar->getTexture () != nullptr)
+      {
+        context->bindTexture (GL_TEXTURE_2D, avatar->getTexture ()->getId ());
+        context->texParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        context->texParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+      }
       avatar->moveWorld (-3.0f, Vector3 (0.0f, 1.0f, 0.0f));   // feet at y = -3
       avatar->yaw (180.0f);                                    // face the camera
       avatar->scaleLocal (3.0f);                               // 6 units tall
@@ -77,7 +85,7 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
     floor->moveWorld (-3.0f, Vector3 (0.0f, 1.0f, 0.0f));  // the feet are at y = -3
     floor->scaleLocal (40.0f);
     add ("floor", std::move (floor));
-    
+
 
     /*Old Scene// 0. Lighting.  Every lit Mesh is drawn with the normals shader, so that
     //    is where the Scene sends its light information.

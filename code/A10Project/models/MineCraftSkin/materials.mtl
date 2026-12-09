@@ -1,4 +1,8 @@
 # Made in Blockbench 5.2.4
 newmtl m_79215bb8-5c0d-e638-8620-84aa548c8950
+Ka 1.0 1.0 1.0
+Kd 1.0 1.0 1.0
+Ks 0.1 0.1 0.1
+Ns 10.0
 map_Kd skin.png
 newmtl none

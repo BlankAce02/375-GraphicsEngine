@@ -96,6 +96,14 @@ public:
   Transform
   getWorld () const;
 
+  /// \brief Replaces the mesh's world matrix.
+  /// \param[in] world The new world matrix.
+  /// \post This mesh's world matrix is a copy of world.
+  /// Used by hierarchical models, where a part's world matrix is computed
+  ///   from its parent's every frame rather than moved incrementally.
+  void
+  setWorld (const Transform& world);
+
   /// \brief Moves the mesh right (locally).
   /// \param[in] distance The distance to move the mesh.
   /// \post The mesh has been moved.
