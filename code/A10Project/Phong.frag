@@ -3,7 +3,7 @@
   Filename: Phong.frag
   Authors: Gary M. Zoppetti, Ph.D., Chad Hogg & Calvin Becker
   Course: CSCI375
-  Assignment: A09Lighting
+  Assignment: A10Project
   Description: The fragment shader half of Phong shading.  It lights each
     fragment using the Phong reflection model, with up to 8 light sources of
     any type, from the eye-space position and normal interpolated from
@@ -16,6 +16,8 @@
 in vec3 vPosition;
 // The fragment normal, in eye space (interpolation may have shortened it)
 in vec3 vNormal;
+// The fragment's texture coordinates
+in vec2 vTexCoord;
 
 /*********************************************************/
 // Light sources, provided by Scene::draw
@@ -62,6 +64,13 @@ uniform float uSpecularPower;       // n_shiny
 uniform vec3  uEmissiveIntensity;   // O_e
 
 /*********************************************************/
+// Texture, provided by TexturedMesh::setUniforms
+// The texture unit the diffuse texture is bound to
+uniform sampler2D uTexture;
+// 1 if this mesh has a texture, 0 if not (set by NormalsMesh::setUniforms)
+uniform int uHasTexture;
+
+/*********************************************************/
 // The fragment color we will output (R, G, B, A)
 out vec4 fColor;
 
@@ -71,8 +80,10 @@ out vec4 fColor;
 //   light source, at one point on a surface.
 // position: The point, in eye space.
 // normal: The (unit length) surface normal at that point, in eye space.
+// diffuseReflection: k_d at that point (already scaled by any texture).
 vec3
-calculateLighting (Light light, vec3 position, vec3 normal);
+calculateLighting (Light light, vec3 position, vec3 normal,
+                   vec3 diffuseReflection);
 
 /*********************************************************/
 
@@ -82,12 +93,24 @@ main ()
   // Interpolation shortens normals, so make this one unit length again
   vec3 normal = normalize (vNormal);
 
+  // A diffuse texture map scales the ambient and diffuse reflectance (as the
+  //   MTL format defines it); specular and emissive are not affected.
+  vec3 ambientReflection = uAmbientReflection;
+  vec3 diffuseReflection = uDiffuseReflection;
+  if (uHasTexture != 0)
+  {
+    vec3 textureColor = texture (uTexture, vTexCoord).rgb;
+    ambientReflection *= textureColor;
+    diffuseReflection *= textureColor;
+  }
+
   // Emitted and ambient light do not depend on any particular light source
-  vec3 color = uEmissiveIntensity + uAmbientReflection * uAmbientIntensity;
+  vec3 color = uEmissiveIntensity + ambientReflection * uAmbientIntensity;
   // Add the diffuse and specular light from each light source
   for (int i = 0; i < uNumLights; ++i)
   {
-    color += calculateLighting (uLights[i], vPosition, normal);
+    color += calculateLighting (uLights[i], vPosition, normal,
+                                diffuseReflection);
   }
   // Stay in bounds [0, 1]
   fColor = vec4 (clamp (color, 0.0, 1.0), 1.0);
@@ -96,7 +119,8 @@ main ()
 /*********************************************************/
 
 vec3
-calculateLighting (Light light, vec3 position, vec3 normal)
+calculateLighting (Light light, vec3 position, vec3 normal,
+                   vec3 diffuseReflection)
 {
   // l: the direction from the surface point toward the light
   vec3 l;
@@ -116,7 +140,7 @@ calculateLighting (Light light, vec3 position, vec3 normal)
   { // The light is hitting the back of the surface (or just its edge)
     return vec3 (0.0);
   }
-  vec3 diffuse = uDiffuseReflection * light.intensity * lambertian;
+  vec3 diffuse = diffuseReflection * light.intensity * lambertian;
 
   // r: the perfect reflection of the incoming light
   vec3 r = reflect (-l, normal);

@@ -21,6 +21,7 @@
 #include "MyScene.hpp"
 #include "NormalsMesh.hpp"
 #include "Primitives.hpp"
+#include "TexturedMesh.hpp"
 
 MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
                   ShaderProgram* normalsShader)
@@ -345,4 +346,17 @@ MyScene::MyScene (OpenGLContext* context, ShaderProgram* colorsShader,
     bear->moveWorld (-2.0f, Vector3 (0.0f, 1.0f, 0.0f));
     bear->scaleLocal (0.15f);
     add ("bear", std::move (bear));
+
+    // 5. The crate model from A10: two wooden crates with textures and a red
+    //    plastic cube between them, with materials read from crate.mtl.  The
+    //    file has three meshes (x from -4 to 4), which move together.
+    const std::string CRATE_NAMES[] = {"crateLight", "cratePlastic", "crateDark"};
+    for (unsigned int meshNum = 0; meshNum < 3; ++meshNum)
+    {
+      std::unique_ptr<Mesh> crate = std::make_unique<TexturedMesh> (
+        context, normalsShader, "models/crate/crate.obj", meshNum);
+      crate->prepareVao ();
+      crate->moveWorld (-4.0f, Vector3 (0.0f, 1.0f, 0.0f));
+      add (CRATE_NAMES[meshNum], std::move (crate));
+    }
 }
