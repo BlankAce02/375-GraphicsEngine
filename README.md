@@ -45,8 +45,6 @@ Each assignment folder is a complete, buildable snapshot of the engine at that p
 | [`code/A09Lighting`](code/A09Lighting) | A09 Lighting | `LightSource` classes, `Material`, and Gouraud and Phong shaders |
 | [`code/A10Project`](code/A10Project) | A10 Project | Textures, materials from MTL files, and the hierarchical walking avatar |
 
-Each submission is also tagged in git (`a01primitives` through `a10project`).
-
 ## Building and running
 
 ### Dependencies
