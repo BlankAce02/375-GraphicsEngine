@@ -66,3 +66,10 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Course submission archives and generated dependency files
+handin.zip
+Makefile.deps
+
+# Linked executables without an extension
+warmup/A01Primitives/Main
